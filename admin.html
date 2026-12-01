@@ -377,6 +377,117 @@
                 SUPABASE_ANON_KEY
             );
 
+// =====================================
+// OWL PIC - MUSIC VOTING STATISTICS
+// =====================================
+
+async function loadMusicVotes() {
+    const results = document.getElementById("music-voting-results");
+    const refreshButton = document.getElementById("refresh-music-votes-button");
+
+    if (!results) return;
+
+    results.textContent = "Loading music voting statistics...";
+
+    if (refreshButton) refreshButton.disabled = true;
+
+    try {
+        // Retrieve existing music submissions.
+        const { data: submissions, error: submissionsError } =
+            await supabaseClient
+                .from("music_submissions")
+                .select("id, title, artist, genre, external_url");
+
+        if (submissionsError) throw submissionsError;
+
+        // Retrieve existing community votes.
+        const { data: votes, error: votesError } =
+            await supabaseClient
+                .from("music_votes")
+                .select("submission_id, genre, created_at");
+
+        if (votesError) throw votesError;
+
+        const voteCounts = {};
+
+        (votes || []).forEach((vote) => {
+            const id = vote.submission_id;
+
+            voteCounts[id] = (voteCounts[id] || 0) + 1;
+        });
+
+        // Group submissions by genre.
+        const genreGroups = {};
+
+        (submissions || []).forEach((song) => {
+            const genre = song.genre || "Other";
+
+            if (!genreGroups[genre]) {
+                genreGroups[genre] = [];
+            }
+
+            genreGroups[genre].push({
+                ...song,
+                totalVotes: voteCounts[song.id] || 0
+            });
+        });
+
+        results.innerHTML = "";
+
+        if (!submissions || submissions.length === 0) {
+            results.textContent = "No music submissions were found.";
+            return;
+        }
+
+        Object.keys(genreGroups).sort().forEach((genre) => {
+            const heading = document.createElement("h3");
+            heading.textContent = genre;
+            heading.style.color = "#c58aff";
+            results.appendChild(heading);
+
+            const rankedSongs = genreGroups[genre]
+                .sort((a, b) => b.totalVotes - a.totalVotes)
+                .slice(0, 10);
+
+            rankedSongs.forEach((song, index) => {
+                const card = document.createElement("div");
+
+                card.style.background = "#21172b";
+                card.style.border = "1px solid #7130a8";
+                card.style.borderRadius = "8px";
+                card.style.padding = "12px";
+                card.style.marginBottom = "10px";
+
+                const details = document.createElement("p");
+
+                details.textContent =
+                    "#" + (index + 1) +
+                    " — " + song.title +
+                    " by " + song.artist +
+                    " | Votes: " + song.totalVotes;
+
+                card.appendChild(details);
+
+                results.appendChild(card);
+            });
+        });
+
+    } catch (error) {
+        console.error("OWL PIC MUSIC VOTING ERROR:", error);
+
+        results.textContent =
+            "Unable to load music votes: " + error.message;
+
+    } finally {
+        if (refreshButton) refreshButton.disabled = false;
+    }
+}
+
+// Refresh button connection.
+document
+    .getElementById("refresh-music-votes-button")
+    ?.addEventListener("click", loadMusicVotes);
+
         async function checkAdminAccess() {
 
             const message =
