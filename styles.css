@@ -1910,3 +1910,99 @@ footer .hashtag {
         padding: 18px;
     }
 }
+
+/* =====================================
+   OWL PIC - PURPLE MUSIC SEARCH THEME
+   Music section only
+===================================== */
+
+.music-section .apple-music-search {
+    background: #08070c;
+    border: 1px solid #7130a8;
+    border-radius: 14px;
+    padding: 24px;
+    margin: 20px 0;
+    box-shadow: 0 0 18px rgba(167, 43, 255, 0.16);
+}
+
+.music-section .apple-music-search h4 {
+    color: #d15aff;
+    text-shadow: 0 0 10px rgba(209, 90, 255, 0.45);
+    margin-bottom: 12px;
+}
+
+.music-section .apple-music-search p,
+.music-section .apple-music-search label {
+    color: #e6dcef;
+}
+
+.music-section #apple-music-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #100b18;
+    color: #ffffff;
+    border: 1px solid #7130a8;
+    border-radius: 8px;
+    padding: 13px;
+    margin: 8px 0 14px;
+    outline: none;
+}
+
+.music-section #apple-music-search-input:focus {
+    border-color: #d15aff;
+    box-shadow: 0 0 12px rgba(209, 90, 255, 0.45);
+}
+
+.music-section #apple-music-search-button,
+.music-section .apple-music-result button {
+    background: linear-gradient(135deg, #7130a8, #a72bff);
+    color: #ffffff;
+    border: 1px solid #d15aff;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.music-section #apple-music-search-button:hover,
+.music-section .apple-music-result button:hover {
+    box-shadow: 0 0 16px rgba(209, 90, 255, 0.65);
+    transform: translateY(-2px);
+}
+
+.music-section .apple-music-result {
+    background: #100b18;
+    border: 1px solid #7130a8;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 14px;
+    box-shadow: 0 0 10px rgba(167, 43, 255, 0.12);
+}
+
+.music-section .apple-music-result h4 {
+    color: #ffffff;
+    margin-bottom: 6px;
+}
+
+.music-section .apple-music-result p {
+    color: #c9b4dc;
+}
+
+.music-section .apple-music-result a {
+    display: inline-block;
+    color: #d15aff;
+    margin: 8px 0 12px;
+    text-decoration: none;
+}
+
+.music-section .apple-music-result a:hover {
+    color: #ffffff;
+    text-shadow: 0 0 8px #d15aff;
+}
+
+.music-section .music-rights-note {
+    color: #a98dbb;
+    font-size: 0.85rem;
+    margin-top: 14px;
+}
