@@ -476,6 +476,180 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("OWL PIC connected to Supabase!");
+
+ // OWL PIC - APPLE MUSIC CATALOG SEARCH
+// Search clean music only. OWL PIC does not host or play songs.
+
+let owlPicSelectedAppleTrack = null;
+let owlPicAppleSearchResults = [];
+
+function searchOwlPicAppleMusic(searchTerm) {
+    return new Promise((resolve, reject) => {
+        const callbackName =
+            "owlPicAppleCallback_" + Date.now();
+
+        const script = document.createElement("script");
+
+        function cleanup() {
+            delete window[callbackName];
+
+            if (script.parentNode) {
+                script.parentNode.removeChild(script);
+            }
+        }
+
+        window[callbackName] = function (data) {
+            cleanup();
+            resolve(data);
+        };
+
+        script.onerror = function () {
+            cleanup();
+            reject(new Error("Apple Music search could not be completed."));
+        };
+
+        const parameters = new URLSearchParams({
+            term: searchTerm,
+            country: "us",
+            media: "music",
+            entity: "song",
+            limit: "15",
+            explicit: "No",
+            callback: callbackName
+        });
+
+        script.src =
+            "https://itunes.apple.com/search?" +
+            parameters.toString();
+
+        document.head.appendChild(script);
+    });
+}
+
+
+// Apple Music search controls
+const appleSearchButton =
+    document.getElementById("apple-music-search-button");
+
+const appleSearchInput =
+    document.getElementById("apple-music-search-input");
+
+const appleSearchResults =
+    document.getElementById("apple-music-search-results");
+
+
+if (appleSearchButton && appleSearchInput && appleSearchResults) {
+
+    appleSearchButton.addEventListener("click", async function () {
+
+        const searchTerm = appleSearchInput.value.trim();
+
+        if (!searchTerm) {
+            appleSearchResults.textContent =
+                "Enter a song title or artist to search.";
+            return;
+        }
+
+        appleSearchButton.disabled = true;
+        appleSearchResults.textContent = "Searching Apple Music...";
+
+        try {
+            const data = await searchOwlPicAppleMusic(searchTerm);
+
+            // Accept only verified clean or non-explicit tracks.
+            owlPicAppleSearchResults = (data.results || []).filter(track =>
+                track.kind === "song" &&
+                track.trackId &&
+                track.trackName &&
+                track.artistName &&
+                track.trackViewUrl &&
+                ["notExplicit", "cleaned"].includes(
+                    track.trackExplicitness
+                )
+            );
+
+            appleSearchResults.innerHTML = "";
+
+            if (owlPicAppleSearchResults.length === 0) {
+                appleSearchResults.textContent =
+                    "No verified clean songs were found. Try another search.";
+                return;
+            }
+
+            owlPicAppleSearchResults.forEach((track, index) => {
+
+                const card = document.createElement("div");
+                card.className = "apple-music-result";
+
+                const title = document.createElement("h4");
+                title.textContent = track.trackName;
+
+                const artist = document.createElement("p");
+                artist.textContent = track.artistName;
+
+                const cleanStatus = document.createElement("p");
+                cleanStatus.textContent =
+                    track.trackExplicitness === "cleaned"
+                        ? "Clean edited version"
+                        : "Non-explicit version";
+
+                const appleLink = document.createElement("a");
+                appleLink.href = track.trackViewUrl;
+                appleLink.target = "_blank";
+                appleLink.rel = "noopener noreferrer";
+                appleLink.textContent = "View Apple Music listing";
+
+                const selectButton = document.createElement("button");
+                selectButton.type = "button";
+                selectButton.textContent = "SELECT THIS SONG";
+
+                selectButton.addEventListener("click", function () {
+                    selectOwlPicAppleTrack(index);
+                });
+
+                card.appendChild(title);
+                card.appendChild(artist);
+                card.appendChild(cleanStatus);
+                card.appendChild(appleLink);
+                card.appendChild(selectButton);
+
+                appleSearchResults.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error("Apple Music search error:", error);
+
+            appleSearchResults.textContent =
+                "Search failed. Please try again.";
+        } finally {
+            appleSearchButton.disabled = false;
+        }
+    });
+}
+
+
+// Fill in the submission form when a song is selected.
+function selectOwlPicAppleTrack(index) {
+
+    const track = owlPicAppleSearchResults[index];
+
+    if (!track) return;
+
+    owlPicSelectedAppleTrack = track;
+
+    document.getElementById("music-title").value =
+        track.trackName;
+
+    document.getElementById("music-artist").value =
+        track.artistName;
+
+    document.getElementById("music-link").value =
+        track.trackViewUrl;
+
+    document.getElementById("music-submission-message").textContent =
+        "Song selected. Choose its OWL PIC genre, then submit.";
+}
+
 // OWL PIC - CHECK USER LOGIN
 
 async function checkUserLogin() {
