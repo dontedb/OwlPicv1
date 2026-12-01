@@ -681,8 +681,13 @@ async function reviewPhoto(submissionId, action) {
     }
 }
 
-        checkAdminAccess().then(() => {
-    loadPendingPhotos();
+       checkAdminAccess().then(() => {
+    const dashboard = document.getElementById("admin-content");
+
+    if (dashboard && dashboard.style.display === "block") {
+        loadPendingPhotos();
+        loadMusicVotes();
+    }
 });
     </script>
 
