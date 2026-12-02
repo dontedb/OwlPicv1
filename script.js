@@ -650,6 +650,161 @@ function selectOwlPicAppleTrack(index) {
         "Song selected. Choose its OWL PIC genre, then submit.";
 }
 
+// =====================================
+// OWL PIC - SAVE MUSIC TO SUPABASE
+// MUSIC SECTION ONLY
+// =====================================
+
+const musicSubmissionForm =
+    document.getElementById("music-submission-form");
+
+if (musicSubmissionForm) {
+
+    musicSubmissionForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const message =
+            document.getElementById("music-submission-message");
+
+        const submitButton =
+            musicSubmissionForm.querySelector('button[type="submit"]');
+
+        const genre =
+            document.getElementById("music-genre").value.trim();
+
+        const title =
+            document.getElementById("music-title").value.trim();
+
+        const artist =
+            document.getElementById("music-artist").value.trim();
+
+        const externalUrl =
+            document.getElementById("music-link").value.trim();
+
+        if (!genre || !title || !artist || !externalUrl) {
+            message.textContent = "Please complete all music fields.";
+            return;
+        }
+
+        // Require a supported music platform.
+        let musicUrl;
+        let provider;
+
+        try {
+            musicUrl = new URL(externalUrl);
+
+            if (musicUrl.protocol !== "https:") {
+                throw new Error("HTTPS links only.");
+            }
+
+            const host = musicUrl.hostname.toLowerCase();
+
+            if (
+                host === "music.apple.com" ||
+                host === "itunes.apple.com"
+            ) {
+                provider = "apple_music";
+            } else if (
+                host === "open.spotify.com" ||
+                host === "spotify.link"
+            ) {
+                provider = "spotify";
+            } else if (
+                host === "youtube.com" ||
+                host.endsWith(".youtube.com") ||
+                host === "youtu.be"
+            ) {
+                provider = "youtube";
+            } else if (
+                host === "soundcloud.com" ||
+                host.endsWith(".soundcloud.com")
+            ) {
+                provider = "soundcloud";
+            } else {
+                message.textContent =
+                    "Please use an Apple Music, Spotify, YouTube, or SoundCloud link.";
+                return;
+            }
+
+        } catch (error) {
+            message.textContent = "Please enter a valid music link.";
+            return;
+        }
+
+        const loggedIn = await checkUserLogin();
+
+        if (!loggedIn) return;
+
+        submitButton.disabled = true;
+        submitButton.textContent = "SUBMITTING...";
+
+        try {
+
+            const { data: { user }, error: userError } =
+                await supabaseClient.auth.getUser();
+
+            if (userError || !user) {
+                throw new Error("Please sign in before submitting music.");
+            }
+
+            // Use Apple catalog details when an Apple song was selected.
+            const appleTrack =
+                provider === "apple_music" &&
+                owlPicSelectedAppleTrack &&
+                String(owlPicSelectedAppleTrack.trackId) &&
+                owlPicSelectedAppleTrack.trackViewUrl === externalUrl
+                    ? owlPicSelectedAppleTrack
+                    : null;
+
+            const submission = {
+                user_id: user.id,
+                title: title,
+                artist: artist,
+                genre: genre,
+                external_url: externalUrl,
+                provider: provider,
+                artist_url: appleTrack?.artistViewUrl || null,
+                track_id: appleTrack
+                    ? String(appleTrack.trackId)
+                    : null,
+                category: genre,
+                category_source: "user_selected",
+                artwork_url: appleTrack?.artworkUrl100 || null,
+                status: "pending"
+            };
+
+            const { error: insertError } =
+                await supabaseClient
+                    .from("music_submissions")
+                    .insert(submission);
+
+            if (insertError) throw insertError;
+
+            message.textContent =
+                "Your song was submitted! It is waiting for OWL PIC review.";
+
+            musicSubmissionForm.reset();
+
+            if (typeof owlPicSelectedAppleTrack !== "undefined") {
+                owlPicSelectedAppleTrack = null;
+            }
+
+        } catch (error) {
+
+            console.error("OWL PIC music submission error:", error);
+
+            message.textContent =
+                error.message || "Music submission failed. Please try again.";
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "SUBMIT MUSIC";
+        }
+    });
+}
+
 // OWL PIC - CHECK USER LOGIN
 
 async function checkUserLogin() {
