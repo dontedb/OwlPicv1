@@ -629,6 +629,7 @@ if (appleSearchButton && appleSearchInput && appleSearchResults) {
 
 
 // Fill in the submission form when a song is selected.
+
 function selectOwlPicAppleTrack(index) {
 
     const track = owlPicAppleSearchResults[index];
@@ -637,6 +638,7 @@ function selectOwlPicAppleTrack(index) {
 
     owlPicSelectedAppleTrack = track;
 
+    // Automatically fill in song information.
     document.getElementById("music-title").value =
         track.trackName;
 
@@ -646,9 +648,71 @@ function selectOwlPicAppleTrack(index) {
     document.getElementById("music-link").value =
         track.trackViewUrl;
 
+    // Match Apple's genre to an OWL PIC genre.
+    const appleGenre = (track.primaryGenreName || "").toLowerCase();
+
+    let selectedGenre = "Other / Independent";
+
+    if (appleGenre.includes("hip-hop") || appleGenre.includes("rap")) {
+        selectedGenre = "Hip-Hop / Rap";
+    } else if (appleGenre.includes("r&b") || appleGenre.includes("soul")) {
+        selectedGenre = "R&B / Soul";
+    } else if (appleGenre.includes("gospel") || appleGenre.includes("christian")) {
+        selectedGenre = "Gospel / Christian";
+    } else if (appleGenre.includes("african") || appleGenre.includes("afrobeats")) {
+        selectedGenre = "Afrobeats / African";
+    } else if (appleGenre.includes("pop")) {
+        selectedGenre = "Pop";
+    } else if (appleGenre.includes("rock") || appleGenre.includes("alternative")) {
+        selectedGenre = "Rock / Alternative";
+    } else if (appleGenre.includes("country")) {
+        selectedGenre = "Country";
+    } else if (appleGenre.includes("jazz")) {
+        selectedGenre = "Jazz";
+    } else if (appleGenre.includes("blues")) {
+        selectedGenre = "Blues";
+    } else if (appleGenre.includes("reggae") || appleGenre.includes("dancehall")) {
+        selectedGenre = "Reggae / Dancehall";
+    } else if (appleGenre.includes("latin")) {
+        selectedGenre = "Latin / Reggaeton";
+    } else if (appleGenre.includes("electronic") || appleGenre.includes("edm")) {
+        selectedGenre = "Electronic / EDM";
+    } else if (appleGenre.includes("house") || appleGenre.includes("techno")) {
+        selectedGenre = "House / Techno";
+    } else if (appleGenre.includes("classical")) {
+        selectedGenre = "Classical";
+    } else if (appleGenre.includes("indie")) {
+        selectedGenre = "Indie";
+    } else if (appleGenre.includes("metal") || appleGenre.includes("punk")) {
+        selectedGenre = "Metal / Punk";
+    } else if (appleGenre.includes("folk")) {
+        selectedGenre = "Folk";
+    } else if (appleGenre.includes("k-pop") || appleGenre.includes("j-pop")) {
+        selectedGenre = "K-Pop / J-Pop";
+    } else if (appleGenre.includes("dance")) {
+        selectedGenre = "Dance";
+    } else if (appleGenre.includes("soundtrack")) {
+        selectedGenre = "Soundtracks";
+    }
+
+    document.getElementById("music-genre").value =
+        selectedGenre;
+
     document.getElementById("music-submission-message").textContent =
-        "Song selected. Choose its OWL PIC genre, then submit.";
+        "Song selected! Genre automatically filled in. Review your details and submit.";
+
+    // Smoothly move down to the submission button.
+    const submitButton =
+        document.querySelector("#music-submission-form button[type='submit']");
+
+    if (submitButton) {
+        submitButton.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
 }
+
 
 // =====================================
 // OWL PIC - SAVE MUSIC TO SUPABASE
