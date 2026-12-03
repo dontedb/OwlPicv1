@@ -488,6 +488,178 @@ document
     .getElementById("refresh-music-votes-button")
     ?.addEventListener("click", loadMusicVotes);
 
+// =====================================
+// OWL PIC - MUSIC MODERATION LISTS
+// MUSIC SECTION ONLY
+// =====================================
+
+async function loadMusicModerationLists() {
+
+    const status = document.getElementById("music-queue-status");
+    const pendingContainer = document.getElementById("music-pending-queue");
+    const approvedContainer = document.getElementById("music-approved-list");
+    const rejectedContainer = document.getElementById("music-rejected-list");
+    const refreshButton = document.getElementById("refresh-music-button");
+
+    if (!status || !pendingContainer || !approvedContainer || !rejectedContainer) {
+        return;
+    }
+
+    status.textContent = "Loading music submissions...";
+
+    if (refreshButton) refreshButton.disabled = true;
+
+    try {
+
+        const fields =
+            "id, title, artist, genre, external_url, provider, artwork_url, created_at, status";
+
+        const [pendingResult, approvedResult, rejectedResult] =
+            await Promise.all([
+
+                supabaseClient
+                    .from("music_submissions")
+                    .select(fields)
+                    .eq("status", "pending")
+                    .order("created_at", { ascending: false }),
+
+                supabaseClient
+                    .from("music_submissions")
+                    .select(fields)
+                    .eq("status", "approved")
+                    .order("created_at", { ascending: false }),
+
+                supabaseClient
+                    .from("music_submissions")
+                    .select(fields)
+                    .eq("status", "rejected")
+                    .order("created_at", { ascending: false })
+
+            ]);
+
+        if (pendingResult.error) throw pendingResult.error;
+        if (approvedResult.error) throw approvedResult.error;
+        if (rejectedResult.error) throw rejectedResult.error;
+
+        const pending = pendingResult.data || [];
+        const approved = approvedResult.data || [];
+        const rejected = rejectedResult.data || [];
+
+        function displaySongs(container, songs, emptyMessage) {
+
+            container.innerHTML = "";
+
+            if (songs.length === 0) {
+                container.textContent = emptyMessage;
+                return;
+            }
+
+            songs.forEach(song => {
+
+                const card = document.createElement("div");
+
+                card.style.background = "#21172b";
+                card.style.border = "1px solid #7130a8";
+                card.style.borderRadius = "10px";
+                card.style.padding = "15px";
+                card.style.marginTop = "12px";
+
+                const title = document.createElement("h4");
+                title.textContent = song.title || "Untitled song";
+                title.style.color = "#c58aff";
+
+                const artist = document.createElement("p");
+                artist.textContent = "Artist: " + (song.artist || "Unknown");
+
+                const genre = document.createElement("p");
+                genre.textContent = "Genre: " + (song.genre || "Other");
+
+                const provider = document.createElement("p");
+                provider.textContent = "Provider: " + (song.provider || "Unknown");
+
+                const songStatus = document.createElement("p");
+                songStatus.textContent = "Status: " + song.status;
+
+                card.appendChild(title);
+                card.appendChild(artist);
+                card.appendChild(genre);
+                card.appendChild(provider);
+                card.appendChild(songStatus);
+
+                if (song.artwork_url) {
+
+                    const artwork = document.createElement("img");
+
+                    artwork.src = song.artwork_url;
+                    artwork.alt = "Song artwork";
+                    artwork.style.width = "100px";
+                    artwork.style.borderRadius = "8px";
+
+                    card.appendChild(artwork);
+                }
+
+                if (song.external_url) {
+
+                    const link = document.createElement("a");
+
+                    link.href = song.external_url;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.textContent = "Open Song";
+
+                    link.style.display = "block";
+                    link.style.color = "#d15aff";
+                    link.style.marginTop = "10px";
+
+                    card.appendChild(link);
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        displaySongs(
+            pendingContainer,
+            pending,
+            "There are currently no pending music submissions."
+        );
+
+        displaySongs(
+            approvedContainer,
+            approved,
+            "No approved user submissions yet."
+        );
+
+        displaySongs(
+            rejectedContainer,
+            rejected,
+            "No rejected music submissions."
+        );
+
+        status.textContent =
+            pending.length + " pending | " +
+            approved.length + " approved | " +
+            rejected.length + " rejected.";
+
+    } catch (error) {
+
+        console.error("OWL PIC MUSIC MODERATION ERROR:", error);
+
+        status.textContent =
+            "Unable to load music submissions: " + error.message;
+
+    } finally {
+
+        if (refreshButton) refreshButton.disabled = false;
+    }
+}
+
+
+// Refresh the music moderation lists.
+document
+    .getElementById("refresh-music-button")
+    ?.addEventListener("click", loadMusicModerationLists);
+
         async function checkAdminAccess() {
 
             const message =
