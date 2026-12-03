@@ -853,16 +853,14 @@ async function reviewPhoto(submissionId, action) {
     }
 }
 
-       checkAdminAccess().then(() => {
+      checkAdminAccess().then(() => {
     const dashboard = document.getElementById("admin-content");
 
-   if (dashboard && dashboard.style.display === "block") {
-    loadPendingPhotos();
-    loadMusicVotes();
-    loadMusicModerationLists();
-}
-   });
-           </script>
-
+    if (dashboard && dashboard.style.display === "block") {
+        loadPendingPhotos();
+        loadMusicVotes();
+        loadMusicModerationLists();
+    }
+});
 </body>
 </html>
