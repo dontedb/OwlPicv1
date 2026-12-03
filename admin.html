@@ -586,6 +586,30 @@ async function loadMusicModerationLists() {
                 card.appendChild(provider);
                 card.appendChild(songStatus);
 
+// Show review buttons only for pending songs.
+if (song.status === "pending") {
+
+    const approveButton = document.createElement("button");
+    approveButton.className = "admin-button";
+    approveButton.textContent = "Approve";
+    approveButton.style.marginRight = "10px";
+
+    approveButton.addEventListener("click", () => {
+        reviewMusicSubmission(song.id, "approve");
+    });
+
+    const rejectButton = document.createElement("button");
+    rejectButton.className = "admin-button";
+    rejectButton.textContent = "Reject";
+
+    rejectButton.addEventListener("click", () => {
+        reviewMusicSubmission(song.id, "reject");
+    });
+
+    card.appendChild(approveButton);
+    card.appendChild(rejectButton);
+}
+
                 if (song.artwork_url) {
 
                     const artwork = document.createElement("img");
