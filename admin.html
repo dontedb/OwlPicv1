@@ -512,7 +512,7 @@ async function loadMusicModerationLists() {
     try {
 
         const fields =
-            "id, title, artist, genre, external_url, provider, artwork_url, created_at, status";
+    "id, title, artist, genre, external_url, provider, artwork_url, created_at, status, moderator_note, moderator_flagged_at, moderator_flagged_by";
 
         const [pendingResult, approvedResult, rejectedResult] =
             await Promise.all([
