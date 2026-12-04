@@ -733,7 +733,40 @@ async function reviewMusicSubmission(submissionId, action) {
         alert("Unable to review song: " + error.message);
     }
 }
+// OWL PIC - FLAG MUSIC SUBMISSION FOR REVIEW
+async function flagMusicSubmission(submissionId) {
 
+    const moderatorNote = prompt(
+        "Enter a moderation note explaining why this song needs review:"
+    );
+
+    if (moderatorNote === null) return;
+
+    if (!moderatorNote.trim()) {
+        alert("A moderation note is required.");
+        return;
+    }
+
+    try {
+        const { error } = await supabaseClient.rpc(
+            "flag_music_submission",
+            {
+                p_submission_id: submissionId,
+                p_moderator_note: moderatorNote.trim()
+            }
+        );
+
+        if (error) throw error;
+
+        alert("Song successfully flagged for review!");
+
+        await loadMusicModerationLists();
+
+    } catch (error) {
+        console.error("OWL PIC MUSIC FLAG ERROR:", error);
+        alert("Unable to flag song: " + error.message);
+    }
+}
 // Refresh the music moderation lists.
 document
     .getElementById("refresh-music-button")
