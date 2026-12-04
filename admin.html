@@ -496,96 +496,52 @@ document
 async function loadMusicModerationLists() {
 
     const status = document.getElementById("music-queue-status");
-    const pendingContainer = document.getElementById("music-pending-queue");
-    const approvedContainer = document.getElementById("music-approved-list");
-    const rejectedContainer = document.getElementById("music-rejected-list");
-    const refreshButton = document.getElementById("refresh-music-button");
+   // Show existing moderator notes when available.
+if (song.moderator_note) {
 
-    if (!status || !pendingContainer || !approvedContainer || !rejectedContainer) {
-        return;
-    }
+    const moderatorNote = document.createElement("p");
 
-    status.textContent = "Loading music submissions...";
+    moderatorNote.textContent =
+        "Moderator Note: " + song.moderator_note;
 
-    if (refreshButton) refreshButton.disabled = true;
+    moderatorNote.style.color = "#d15aff";
 
-    try {
+    card.appendChild(moderatorNote);
+}
 
-        const fields =
-    "id, title, artist, genre, external_url, provider, artwork_url, created_at, status, moderator_note, moderator_flagged_at, moderator_flagged_by";
+// Show review and flag buttons only for pending songs.
+if (song.status === "pending") {
 
-        const [pendingResult, approvedResult, rejectedResult] =
-            await Promise.all([
+    const approveButton = document.createElement("button");
+    approveButton.className = "admin-button";
+    approveButton.textContent = "Approve";
+    approveButton.style.marginRight = "10px";
 
-                supabaseClient
-                    .from("music_submissions")
-                    .select(fields)
-                    .eq("status", "pending")
-                    .order("created_at", { ascending: false }),
+    approveButton.addEventListener("click", () => {
+        reviewMusicSubmission(song.id, "approve");
+    });
 
-                supabaseClient
-                    .from("music_submissions")
-                    .select(fields)
-                    .eq("status", "approved")
-                    .order("created_at", { ascending: false }),
+    const rejectButton = document.createElement("button");
+    rejectButton.className = "admin-button";
+    rejectButton.textContent = "Reject";
+    rejectButton.style.marginRight = "10px";
 
-                supabaseClient
-                    .from("music_submissions")
-                    .select(fields)
-                    .eq("status", "rejected")
-                    .order("created_at", { ascending: false })
+    rejectButton.addEventListener("click", () => {
+        reviewMusicSubmission(song.id, "reject");
+    });
 
-            ]);
+    const flagButton = document.createElement("button");
+    flagButton.className = "admin-button";
+    flagButton.textContent = "Flag for Review";
 
-        if (pendingResult.error) throw pendingResult.error;
-        if (approvedResult.error) throw approvedResult.error;
-        if (rejectedResult.error) throw rejectedResult.error;
+    flagButton.addEventListener("click", () => {
+        flagMusicSubmission(song.id);
+    });
 
-        const pending = pendingResult.data || [];
-        const approved = approvedResult.data || [];
-        const rejected = rejectedResult.data || [];
-
-        function displaySongs(container, songs, emptyMessage) {
-
-            container.innerHTML = "";
-
-            if (songs.length === 0) {
-                container.textContent = emptyMessage;
-                return;
-            }
-
-            songs.forEach(song => {
-
-                const card = document.createElement("div");
-
-                card.style.background = "#21172b";
-                card.style.border = "1px solid #7130a8";
-                card.style.borderRadius = "10px";
-                card.style.padding = "15px";
-                card.style.marginTop = "12px";
-
-                const title = document.createElement("h4");
-                title.textContent = song.title || "Untitled song";
-                title.style.color = "#c58aff";
-
-                const artist = document.createElement("p");
-                artist.textContent = "Artist: " + (song.artist || "Unknown");
-
-                const genre = document.createElement("p");
-                genre.textContent = "Genre: " + (song.genre || "Other");
-
-                const provider = document.createElement("p");
-                provider.textContent = "Provider: " + (song.provider || "Unknown");
-
-                const songStatus = document.createElement("p");
-                songStatus.textContent = "Status: " + song.status;
-
-                card.appendChild(title);
-                card.appendChild(artist);
-                card.appendChild(genre);
-                card.appendChild(provider);
-                card.appendChild(songStatus);
-
+    card.appendChild(approveButton);
+    card.appendChild(rejectButton);
+    card.appendChild(flagButton);
+}
 // Show review buttons only for pending songs.
 if (song.status === "pending") {
 
