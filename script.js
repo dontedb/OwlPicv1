@@ -393,6 +393,66 @@ function displayOutfitPreview() {
 }
 
 // Display music voting cards.
+
+// OWL PIC MUSIC - LOAD APPROVED SONGS FROM SUPABASE
+
+let approvedMusicSongs = [];
+let musicVoteCounts = {};
+let selectedMusicVotes = {};
+
+async function loadMusicFromSupabase() {
+    const container = document.getElementById("music-list");
+
+    if (!container) return;
+
+    container.textContent = "Loading approved music...";
+
+    try {
+        const { data: songs, error: songsError } = await supabaseClient
+            .from("music_submissions")
+            .select("id,title,artist,genre,external_url,provider,artwork_url,created_at")
+            .eq("status", "approved")
+            .order("created_at", { ascending: false });
+
+        if (songsError) throw songsError;
+
+        const { data: votes, error: votesError } = await supabaseClient
+            .from("music_votes")
+            .select("submission_id,user_id,genre");
+
+        if (votesError) throw votesError;
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError) throw userError;
+
+        const currentUserId = userData.user?.id;
+
+        approvedMusicSongs = songs || [];
+        musicVoteCounts = {};
+        selectedMusicVotes = {};
+
+        (votes || []).forEach(vote => {
+            musicVoteCounts[vote.submission_id] =
+                (musicVoteCounts[vote.submission_id] || 0) + 1;
+
+            if (currentUserId && vote.user_id === currentUserId) {
+                selectedMusicVotes[vote.genre] = vote.submission_id;
+            }
+        });
+
+        displayMusic();
+
+    } catch (error) {
+        console.error("Music loading error:", error);
+        container.textContent = "Unable to load music right now. Please refresh.";
+    }
+}
+
+
+// DISPLAY APPROVED MUSIC
+
 function displayMusic() {
     const container = document.getElementById("music-list");
 
@@ -400,63 +460,102 @@ function displayMusic() {
 
     container.innerHTML = "";
 
-    songs.forEach(song => {
-        const count = musicVotes[song.id] || 0;
-        const alreadyVoted = selectedSong === song.id;
+    if (approvedMusicSongs.length === 0) {
+        container.textContent = "No approved songs available yet.";
+        return;
+    }
+
+    approvedMusicSongs.forEach(song => {
+        const genre = song.genre || "Other";
+        const count = musicVoteCounts[song.id] || 0;
+        const alreadyVoted = selectedMusicVotes[genre] === song.id;
 
         const card = document.createElement("div");
         card.className = "music-card";
 
-        card.innerHTML = `
-            <div class="music-note">🎵</div>
-            <h3>${song.title}</h3>
-            <p>${song.artist}</p>
+        const note = document.createElement("div");
+        note.className = "music-note";
+        note.textContent = "🎵";
 
-            <div class="vote-count">
-                ❤️ ${count} votes
-            </div>
+        if (song.artwork_url) {
+            const artwork = document.createElement("img");
+            artwork.src = song.artwork_url;
+            artwork.alt = song.title + " artwork";
+            artwork.style.width = "100%";
+            artwork.style.maxWidth = "160px";
+            artwork.style.borderRadius = "10px";
+            card.appendChild(artwork);
+        } else {
+            card.appendChild(note);
+        }
 
-            <button
-                class="vote-button"
-                onclick="voteForSong('${song.id}')"
-            >
-                ${alreadyVoted ? "✓ Voted" : "❤️ Vote"}
-            </button>
-        `;
+        const title = document.createElement("h3");
+        title.textContent = song.title;
+
+        const artist = document.createElement("p");
+        artist.textContent = song.artist;
+
+        const genreLabel = document.createElement("p");
+        genreLabel.textContent = genre;
+
+        const voteCount = document.createElement("div");
+        voteCount.className = "vote-count";
+        voteCount.textContent = "❤️ " + count + " votes";
+
+        const button = document.createElement("button");
+        button.className = "vote-button";
+        button.textContent = alreadyVoted ? "✓ Liked" : "❤️ Vote";
+
+        button.addEventListener("click", () => {
+            voteForSong(song.id);
+        });
+
+        card.appendChild(title);
+        card.appendChild(artist);
+        card.appendChild(genreLabel);
+        card.appendChild(voteCount);
+        card.appendChild(button);
+
+        if (song.external_url) {
+            const link = document.createElement("a");
+            link.href = song.external_url;
+            link.textContent = "Listen on " + (song.provider || "music service");
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            card.appendChild(link);
+        }
 
         container.appendChild(card);
     });
 }
 
-// One active music vote per visitor in this browser.
-// REQUIRE LOGIN BEFORE MUSIC VOTING
+
+// MUSIC VOTING - ONE ACTIVE VOTE PER GENRE
 
 async function voteForSong(songId) {
-
     const loggedIn = await checkUserLogin();
 
     if (!loggedIn) return;
 
-    if (selectedSong === songId) {
-        return;
-    }
-
-    if (selectedSong) {
-        musicVotes[selectedSong] = Math.max(
-            0,
-            (musicVotes[selectedSong] || 0) - 1
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "cast_music_vote",
+            {
+                p_submission_id: songId
+            }
         );
+
+        if (error) throw error;
+
+        console.log("Music vote recorded:", data);
+
+        await loadMusicFromSupabase();
+
+    } catch (error) {
+        console.error("Music voting error:", error);
+        alert("Your music vote could not be saved. Please try again.");
     }
-
-    musicVotes[songId] =
-        (musicVotes[songId] || 0) + 1;
-
-    selectedSong = songId;
-
-    saveVotes();
-    displayMusic();
 }
-   
 
 // Start the website.
 // Start the website.
