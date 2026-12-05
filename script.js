@@ -575,7 +575,8 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("OWL PIC connected to Supabase!");
-
+// LOAD MUSIC FROM SUPABASE
+loadMusicFromSupabase();
  // OWL PIC - APPLE MUSIC CATALOG SEARCH
 // Search clean music only. OWL PIC does not host or play songs.
 
