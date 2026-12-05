@@ -986,14 +986,27 @@ async function reviewPhoto(submissionId, action) {
 }
 
       checkAdminAccess().then(() => {
+
     const dashboard = document.getElementById("admin-content");
 
-    if (dashboard && dashboard.style.display === "block") {
+    if (!dashboard || dashboard.style.display !== "block") {
+        return;
+    }
+
+    if (currentAdminRole === "owner") {
         loadPendingPhotos();
         loadMusicVotes();
         loadMusicModerationLists();
     }
+
+    else if (
+        currentAdminRole === "music_admin" ||
+        currentAdminRole === "music_moderator"
+    ) {
+        loadMusicModerationLists();
+    }
+
+    else if (currentAdminRole === "music_analytics") {
+        loadMusicVotes();
+    }
 });
-</script>        
-</body>
-</html>
