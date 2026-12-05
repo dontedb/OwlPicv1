@@ -463,7 +463,7 @@ async function voteForSong(songId) {
 displayCategories();
 displayWinningLook();
 displayOutfitPreview();
-displayMusic();
+
 // OWL PIC - SUPABASE CONNECTION
 
 const SUPABASE_URL = "https://djustjxfcfexlysqgdyq.supabase.co";
