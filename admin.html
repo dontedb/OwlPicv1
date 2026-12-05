@@ -494,79 +494,127 @@ document
 // MUSIC SECTION ONLY
 // =====================================
 
+
+// =====================================
+// OWL PIC - MUSIC MODERATION LISTS
+// ROLE-BASED MUSIC MANAGEMENT
+// =====================================
+
 async function loadMusicModerationLists() {
 
     const status = document.getElementById("music-queue-status");
-   // Show existing moderator notes when available.
-if (song.moderator_note) {
+    const pendingContainer = document.getElementById("music-pending-queue");
+    const approvedContainer = document.getElementById("music-approved-list");
+    const rejectedContainer = document.getElementById("music-rejected-list");
+    const refreshButton = document.getElementById("refresh-music-button");
 
-    const moderatorNote = document.createElement("p");
+    if (!status || !pendingContainer || !approvedContainer || !rejectedContainer) {
+        console.error("OWL PIC: Music moderation HTML elements are missing.");
+        return;
+    }
 
-    moderatorNote.textContent =
-        "Moderator Note: " + song.moderator_note;
+    status.textContent = "Loading music submissions...";
 
-    moderatorNote.style.color = "#d15aff";
+    pendingContainer.innerHTML = "";
+    approvedContainer.innerHTML = "";
+    rejectedContainer.innerHTML = "";
 
-    card.appendChild(moderatorNote);
-}
+    if (refreshButton) {
+        refreshButton.disabled = true;
+    }
 
-// Show review and flag buttons only for pending songs.
-if (song.status === "pending") {
+    try {
 
-    const approveButton = document.createElement("button");
-    approveButton.className = "admin-button";
-    approveButton.textContent = "Approve";
-    approveButton.style.marginRight = "10px";
+        const fields =
+            "id, title, artist, genre, external_url, provider, artwork_url, created_at, status, moderator_note, moderator_flagged_at, moderator_flagged_by";
 
-    approveButton.addEventListener("click", () => {
-        reviewMusicSubmission(song.id, "approve");
-    });
+        const [
+            pendingResult,
+            approvedResult,
+            rejectedResult
+        ] = await Promise.all([
 
-    const rejectButton = document.createElement("button");
-    rejectButton.className = "admin-button";
-    rejectButton.textContent = "Reject";
-    rejectButton.style.marginRight = "10px";
+            supabaseClient
+                .from("music_submissions")
+                .select(fields)
+                .eq("status", "pending")
+                .order("created_at", { ascending: false }),
 
-    rejectButton.addEventListener("click", () => {
-        reviewMusicSubmission(song.id, "reject");
-    });
+            supabaseClient
+                .from("music_submissions")
+                .select(fields)
+                .eq("status", "approved")
+                .order("created_at", { ascending: false }),
 
-    const flagButton = document.createElement("button");
-    flagButton.className = "admin-button";
-    flagButton.textContent = "Flag for Review";
+            supabaseClient
+                .from("music_submissions")
+                .select(fields)
+                .eq("status", "rejected")
+                .order("created_at", { ascending: false })
 
-    flagButton.addEventListener("click", () => {
-        flagMusicSubmission(song.id);
-    });
+        ]);
 
-    card.appendChild(approveButton);
-    card.appendChild(rejectButton);
-    card.appendChild(flagButton);
-}
-// Show review buttons only for pending songs.
-if (song.status === "pending") {
+        if (pendingResult.error) throw pendingResult.error;
+        if (approvedResult.error) throw approvedResult.error;
+        if (rejectedResult.error) throw rejectedResult.error;
 
-    const approveButton = document.createElement("button");
-    approveButton.className = "admin-button";
-    approveButton.textContent = "Approve";
-    approveButton.style.marginRight = "10px";
+        const pending = pendingResult.data || [];
+        const approved = approvedResult.data || [];
+        const rejected = rejectedResult.data || [];
 
-    approveButton.addEventListener("click", () => {
-        reviewMusicSubmission(song.id, "approve");
-    });
+        function displaySongs(container, songs, emptyMessage) {
 
-    const rejectButton = document.createElement("button");
-    rejectButton.className = "admin-button";
-    rejectButton.textContent = "Reject";
+            if (songs.length === 0) {
+                const empty = document.createElement("p");
+                empty.textContent = emptyMessage;
+                container.appendChild(empty);
+                return;
+            }
 
-    rejectButton.addEventListener("click", () => {
-        reviewMusicSubmission(song.id, "reject");
-    });
+            songs.forEach((song) => {
 
-    card.appendChild(approveButton);
-    card.appendChild(rejectButton);
-}
+                const card = document.createElement("div");
 
+                card.style.background = "#21172b";
+                card.style.border = "1px solid #7130a8";
+                card.style.borderRadius = "10px";
+                card.style.padding = "15px";
+                card.style.marginTop = "15px";
+
+                const heading = document.createElement("h3");
+
+                heading.textContent =
+                    (song.title || "Untitled Song") +
+                    " — " +
+                    (song.artist || "Unknown Artist");
+
+                heading.style.color = "#c58aff";
+
+                card.appendChild(heading);
+
+                const details = document.createElement("p");
+
+                details.textContent =
+                    "Genre: " + (song.genre || "Other") +
+                    " | Provider: " + (song.provider || "Not specified") +
+                    " | Status: " + song.status;
+
+                card.appendChild(details);
+
+                // Display moderator notes when available.
+                if (song.moderator_note) {
+
+                    const moderatorNote = document.createElement("p");
+
+                    moderatorNote.textContent =
+                        "Moderator Note: " + song.moderator_note;
+
+                    moderatorNote.style.color = "#d15aff";
+
+                    card.appendChild(moderatorNote);
+                }
+
+                // Display artwork when available.
                 if (song.artwork_url) {
 
                     const artwork = document.createElement("img");
@@ -579,6 +627,7 @@ if (song.status === "pending") {
                     card.appendChild(artwork);
                 }
 
+                // Display the external music link.
                 if (song.external_url) {
 
                     const link = document.createElement("a");
@@ -593,6 +642,59 @@ if (song.status === "pending") {
                     link.style.marginTop = "10px";
 
                     card.appendChild(link);
+                }
+
+                // Only pending submissions can be reviewed or flagged.
+                if (song.status === "pending") {
+
+                    // Owner and Music Admin can approve or reject.
+                    if (
+                        currentAdminRole === "owner" ||
+                        currentAdminRole === "music_admin"
+                    ) {
+
+                        const approveButton = document.createElement("button");
+
+                        approveButton.className = "admin-button";
+                        approveButton.textContent = "Approve";
+                        approveButton.style.marginRight = "10px";
+
+                        approveButton.addEventListener("click", () => {
+                            reviewMusicSubmission(song.id, "approve");
+                        });
+
+                        const rejectButton = document.createElement("button");
+
+                        rejectButton.className = "admin-button";
+                        rejectButton.textContent = "Reject";
+                        rejectButton.style.marginRight = "10px";
+
+                        rejectButton.addEventListener("click", () => {
+                            reviewMusicSubmission(song.id, "reject");
+                        });
+
+                        card.appendChild(approveButton);
+                        card.appendChild(rejectButton);
+                    }
+
+                    // Owner, Music Admin, and Music Moderator can flag.
+                    if (
+                        currentAdminRole === "owner" ||
+                        currentAdminRole === "music_admin" ||
+                        currentAdminRole === "music_moderator"
+                    ) {
+
+                        const flagButton = document.createElement("button");
+
+                        flagButton.className = "admin-button";
+                        flagButton.textContent = "Flag for Review";
+
+                        flagButton.addEventListener("click", () => {
+                            flagMusicSubmission(song.id);
+                        });
+
+                        card.appendChild(flagButton);
+                    }
                 }
 
                 container.appendChild(card);
@@ -631,10 +733,11 @@ if (song.status === "pending") {
 
     } finally {
 
-        if (refreshButton) refreshButton.disabled = false;
+        if (refreshButton) {
+            refreshButton.disabled = false;
+        }
     }
 }
-
 
 // OWL PIC - APPROVE OR REJECT MUSIC
 // Uses the secure Supabase review function.
