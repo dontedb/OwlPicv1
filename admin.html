@@ -729,42 +729,105 @@ document
     .getElementById("refresh-music-button")
     ?.addEventListener("click", loadMusicModerationLists);
 
-        async function checkAdminAccess() {
+       async function checkAdminAccess() {
 
-            const message =
-                document.getElementById("access-message");
+    const message = document.getElementById("access-message");
+    const dashboard = document.getElementById("admin-content");
 
-            const dashboard =
-                document.getElementById("admin-content");
+    const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
 
-            const { data: userData, error: userError } =
-                await supabaseClient.auth.getUser();
+    if (userError || !userData.user) {
+        window.location.href = "auth.html";
+        return;
+    }
 
-            if (userError || !userData.user) {
-                window.location.href = "auth.html";
-                return;
-            }
+    const { data: adminRole, error: roleError } =
+        await supabaseClient.rpc("get_my_admin_role");
 
-            const { data: adminRole, error: roleError } =
-                await supabaseClient.rpc("get_my_admin_role");
+    if (roleError || !adminRole) {
+        message.textContent =
+            "Access denied. Administrator permission required.";
+        return;
+    }
 
-            if (roleError || !adminRole) {
-                message.textContent =
-                    "Access denied. Administrator permission required.";
-                return;
-            }
+    const allowedRoles = [
+        "owner",
+        "music_admin",
+        "music_moderator",
+        "music_analytics"
+    ];
 
-            if (adminRole !== "owner") {
-                message.textContent =
-                    "Access denied. Owner access is required for this portal.";
-                return;
-            }
+    if (!allowedRoles.includes(adminRole)) {
+        message.textContent = "Access denied.";
+        return;
+    }
 
-            message.style.display = "none";
-            dashboard.style.display = "block";
+    currentAdminRole = adminRole;
 
-            console.log("OWL PIC ADMIN ACCESS:", adminRole);
+    const allowedSections = {
+        owner: [
+            "overview",
+            "users",
+            "community",
+            "moderation",
+            "music-management",
+            "music-voting",
+            "music-placements",
+            "analytics",
+            "advertising",
+            "reports",
+            "live",
+            "financial"
+        ],
+
+        music_admin: [
+            "music-management"
+        ],
+
+        music_moderator: [
+            "music-management"
+        ],
+
+        music_analytics: [
+            "music-voting"
+        ]
+    };
+
+    const visibleSections = allowedSections[adminRole];
+
+    // Hide all sections first.
+    document.querySelectorAll(
+        "#admin-content > section"
+    ).forEach(section => {
+        section.style.display = "none";
+    });
+
+    // Show only sections authorized for this role.
+    visibleSections.forEach(sectionId => {
+        const section = document.getElementById(sectionId);
+
+        if (section) {
+            section.style.display = "block";
         }
+    });
+
+    // Hide navigation links for unauthorized sections.
+    document.querySelectorAll(
+        "#admin-content .admin-nav a"
+    ).forEach(link => {
+
+        const sectionId = link.getAttribute("href")?.replace("#", "");
+
+        link.style.display =
+            visibleSections.includes(sectionId) ? "" : "none";
+    });
+
+    message.style.display = "none";
+    dashboard.style.display = "block";
+
+    console.log("OWL PIC ADMIN ACCESS:", adminRole);
+}
 
         document
             .getElementById("logout-button")
