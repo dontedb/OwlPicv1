@@ -2006,3 +2006,50 @@ footer .hashtag {
     font-size: 0.85rem;
     margin-top: 14px;
 }
+
+/* =====================================
+   OWL PIC - TRENDING MAIN CATEGORIES
+===================================== */
+
+.trending-main-categories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin: 25px 0;
+}
+
+.trending-main-btn {
+    padding: 15px 12px;
+    background: #100b18;
+    color: #ffffff;
+    border: 1px solid #7130a8;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 15px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.trending-main-btn:hover,
+.trending-main-btn.active {
+    background: #32194a;
+    border-color: #d15aff;
+    box-shadow: 0 0 12px rgba(209, 90, 255, 0.35);
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .trending-main-categories {
+        gap: 7px;
+    }
+
+    .trending-main-btn {
+        padding: 12px 5px;
+        font-size: 12px;
+        letter-spacing: 0;
+    }
+}
+
+/* END TRENDING MAIN CATEGORIES */
