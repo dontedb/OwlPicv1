@@ -1024,6 +1024,8 @@ footer .hashtag {
     font-weight: bold;
     cursor: pointer;
     transition: 0.25s ease;
+    width: 100%;
+    min-width: 0;
 }
 
 .trending-category-btn:hover,
