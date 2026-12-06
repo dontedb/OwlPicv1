@@ -1006,11 +1006,11 @@ footer .hashtag {
     border-bottom: 1px solid #7130a8;
 }
 
-.trending-categories {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+  .trending-categories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
+    width: 100%;
     margin: 30px 0;
 }
 
