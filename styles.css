@@ -1089,16 +1089,19 @@ footer .hashtag {
 }
 
 @media (max-width: 650px) {
+    .trending-categories {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .trending-product-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .trending-category-btn {
-        padding: 10px 14px;
+        padding: 10px 8px;
         font-size: 12px;
     }
 }
-
 /* END TRENDING NOW STYLES */
 /* CENTER TRENDING NOW HEADING */
 
