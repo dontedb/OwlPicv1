@@ -1669,11 +1669,17 @@ function displayTrendingProducts(categoryId = currentTrendingCategory) {
 }
 
 // Make the category buttons clickable.
+
 function initializeTrendingCategories() {
 
-    const buttons = document.querySelectorAll(".trending-category-btn");
+    const mainButtons = document.querySelectorAll(".trending-main-btn");
+    const clothingButtons = document.getElementById("trending-category-buttons");
+    const trendingContainer = document.getElementById("trending-products");
 
-    buttons.forEach(button => {
+    // EXISTING CLOTHING CATEGORY BUTTONS
+    const clothingCategoryButtons = document.querySelectorAll(".trending-category-btn");
+
+    clothingCategoryButtons.forEach(button => {
 
         button.addEventListener("click", () => {
 
@@ -1682,6 +1688,65 @@ function initializeTrendingCategories() {
         });
 
     });
+
+    // MAIN TRENDING CATEGORY BUTTONS
+    mainButtons.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const selectedCategory = button.dataset.mainCategory;
+
+            // Highlight selected main category
+            mainButtons.forEach(mainButton => {
+                mainButton.classList.toggle(
+                    "active",
+                    mainButton === button
+                );
+            });
+
+            // FASHION
+            if (selectedCategory === "fashion") {
+
+                clothingButtons.style.display = "grid";
+
+                displayTrendingProducts(currentTrendingCategory);
+
+            }
+
+            // MUSIC
+            else if (selectedCategory === "music") {
+
+                clothingButtons.style.display = "none";
+
+                trendingContainer.innerHTML = `
+                    <h3 class="trending-category-title">
+                        MUSIC TRENDING
+                    </h3>
+                    <p>Music rankings will appear here.</p>
+                `;
+
+            }
+
+            // SPORTS
+            else if (selectedCategory === "sports") {
+
+                clothingButtons.style.display = "none";
+
+                trendingContainer.innerHTML = `
+                    <h3 class="trending-category-title">
+                        SPORTS TRENDING
+                    </h3>
+                    <p>PIC A PLAY rankings will appear here.</p>
+                `;
+
+            }
+
+        });
+
+    });
+
+    // START WITH FASHION SELECTED
+    clothingButtons.style.display = "grid";
 
     displayTrendingProducts("shirts");
 }
