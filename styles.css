@@ -1102,6 +1102,11 @@ footer .hashtag {
         font-size: 12px;
     }
 }
+@media (max-width: 380px) {
+    .trending-categories {
+        grid-template-columns: 1fr;
+    }
+}
 /* END TRENDING NOW STYLES */
 /* CENTER TRENDING NOW HEADING */
 
