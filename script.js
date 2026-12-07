@@ -75,6 +75,7 @@ const categories = [
             { id: "socks3", name: "Sport Socks", emoji: "🧦", image: "" }
         ]
     },
+    
     {
         id: "shoes",
         name: "Shoes",
@@ -83,6 +84,16 @@ const categories = [
             { id: "shoes1", name: "White Sneakers", emoji: "👟", image: "" },
             { id: "shoes2", name: "Black Sneakers", emoji: "👟", image: "" },
             { id: "shoes3", name: "Red Sneakers", emoji: "👟", image: "" }
+        ]
+    },
+    {
+        id: "purses",
+        name: "Purses & Bags",
+        icon: "👜",
+        items: [
+            { id: "purses1", name: "Black Designer Handbag", emoji: "👜", image: "" },
+            { id: "purses2", name: "Crossbody Bag", emoji: "👝", image: "" },
+            { id: "purses3", name: "Travel Backpack", emoji: "🎒", image: "" }
         ]
     }
 ];
