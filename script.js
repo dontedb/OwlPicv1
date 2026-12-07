@@ -586,6 +586,114 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("OWL PIC connected to Supabase!");
+
+// =====================================
+// OWL PIC - PIC A PLAY
+// LOAD SPORTS FROM SUPABASE
+// =====================================
+
+async function loadPicAPlaySports() {
+
+    const container = document.querySelector(
+        ".pic-a-play-sport-buttons"
+    );
+
+    const message = document.getElementById(
+        "pic-a-play-message"
+    );
+
+    if (!container) return;
+
+    try {
+
+        const { data: sports, error } = await supabaseClient
+            .from("sports_catalog")
+            .select("sport_key, sport_name, sport_emoji")
+            .eq("is_active", true);
+
+        if (error) throw error;
+
+        if (!sports || sports.length === 0) {
+            if (message) {
+                message.textContent = "No sports available yet.";
+            }
+            return;
+        }
+
+        const sportOrder = [
+            "basketball",
+            "football",
+            "baseball",
+            "soccer",
+            "tennis",
+            "hockey",
+            "rugby",
+            "boxing",
+            "mma"
+        ];
+
+        sports.sort((a, b) =>
+            sportOrder.indexOf(a.sport_key) -
+            sportOrder.indexOf(b.sport_key)
+        );
+
+        container.innerHTML = "";
+
+        sports.forEach((sport, index) => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "pic-sport-btn";
+
+            if (index === 0) {
+                button.classList.add("active");
+            }
+
+            button.dataset.sport = sport.sport_key;
+
+            button.textContent =
+                `${sport.sport_emoji} ${sport.sport_name.toUpperCase()}`;
+
+            button.addEventListener("click", function () {
+
+                container.querySelectorAll(".pic-sport-btn")
+                    .forEach(btn => btn.classList.remove("active"));
+
+                button.classList.add("active");
+
+                console.log(
+                    "PIC A PLAY sport selected:",
+                    sport.sport_name
+                );
+
+            });
+
+            container.appendChild(button);
+
+        });
+
+        if (message) {
+            message.textContent = "";
+        }
+
+        console.log("PIC A PLAY sports loaded:", sports);
+
+    } catch (error) {
+
+        console.error("PIC A PLAY sports error:", error);
+
+        if (message) {
+            message.textContent =
+                "Unable to load sports. Please refresh.";
+        }
+
+    }
+}
+
+// Load sports from Supabase.
+loadPicAPlaySports();
+
 // LOAD MUSIC FROM SUPABASE
 loadMusicFromSupabase();
  // OWL PIC - APPLE MUSIC CATALOG SEARCH
