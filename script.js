@@ -588,24 +588,22 @@ const supabaseClient = window.supabase.createClient(
 console.log("OWL PIC connected to Supabase!");
 
 // =====================================
+
+// =====================================
 // OWL PIC - PIC A PLAY
-// LOAD SPORTS FROM SUPABASE
+// LOAD SPORTS AND SPORT POSITIONS
 // =====================================
 
+let selectedPicASportKey = null;
+let selectedPicAPosition = null;
+
 async function loadPicAPlaySports() {
-
-    const container = document.querySelector(
-        ".pic-a-play-sport-buttons"
-    );
-
-    const message = document.getElementById(
-        "pic-a-play-message"
-    );
+    const container = document.querySelector(".pic-a-play-sport-buttons");
+    const message = document.getElementById("pic-a-play-message");
 
     if (!container) return;
 
     try {
-
         const { data: sports, error } = await supabaseClient
             .from("sports_catalog")
             .select("sport_key, sport_name, sport_emoji")
@@ -614,9 +612,7 @@ async function loadPicAPlaySports() {
         if (error) throw error;
 
         if (!sports || sports.length === 0) {
-            if (message) {
-                message.textContent = "No sports available yet.";
-            }
+            if (message) message.textContent = "No sports available yet.";
             return;
         }
 
@@ -632,67 +628,177 @@ async function loadPicAPlaySports() {
             "mma"
         ];
 
-        sports.sort((a, b) =>
-            sportOrder.indexOf(a.sport_key) -
-            sportOrder.indexOf(b.sport_key)
-        );
+        sports.sort((a, b) => {
+            const aIndex = sportOrder.indexOf(a.sport_key);
+            const bIndex = sportOrder.indexOf(b.sport_key);
+
+            return (aIndex === -1 ? 999 : aIndex) -
+                   (bIndex === -1 ? 999 : bIndex);
+        });
 
         container.innerHTML = "";
 
-        sports.forEach((sport, index) => {
+        // Create the position selector if it does not exist.
+        let positionContainer = document.getElementById(
+            "pic-a-play-position-buttons"
+        );
 
+        if (!positionContainer) {
+            positionContainer = document.createElement("div");
+            positionContainer.id = "pic-a-play-position-buttons";
+            positionContainer.className = "pic-a-play-position-buttons";
+            container.insertAdjacentElement("afterend", positionContainer);
+        }
+
+        sports.forEach((sport, index) => {
             const button = document.createElement("button");
 
             button.type = "button";
             button.className = "pic-sport-btn";
-
-            if (index === 0) {
-                button.classList.add("active");
-            }
-
             button.dataset.sport = sport.sport_key;
 
             button.textContent =
-                `${sport.sport_emoji} ${sport.sport_name.toUpperCase()}`;
+                `${sport.sport_emoji || "🏆"} ${sport.sport_name.toUpperCase()}`;
 
-            button.addEventListener("click", function () {
-
+            button.addEventListener("click", async function () {
                 container.querySelectorAll(".pic-sport-btn")
                     .forEach(btn => btn.classList.remove("active"));
 
                 button.classList.add("active");
 
-                console.log(
-                    "PIC A PLAY sport selected:",
-                    sport.sport_name
-                );
+                selectedPicASportKey = sport.sport_key;
+                selectedPicAPosition = null;
 
+                await loadPicAPlayPositions(sport.sport_key);
             });
 
             container.appendChild(button);
 
+            // Select the first sport when the page loads.
+            if (index === 0) {
+                button.classList.add("active");
+                selectedPicASportKey = sport.sport_key;
+            }
         });
 
-        if (message) {
-            message.textContent = "";
+        if (sports.length > 0) {
+            await loadPicAPlayPositions(sports[0].sport_key);
         }
 
         console.log("PIC A PLAY sports loaded:", sports);
 
     } catch (error) {
-
         console.error("PIC A PLAY sports error:", error);
 
         if (message) {
             message.textContent =
                 "Unable to load sports. Please refresh.";
         }
-
     }
 }
 
-// Load sports from Supabase.
+
+// =====================================
+// LOAD POSITIONS FOR SELECTED SPORT
+// =====================================
+
+async function loadPicAPlayPositions(sportKey) {
+    const positionContainer = document.getElementById(
+        "pic-a-play-position-buttons"
+    );
+
+    const message = document.getElementById("pic-a-play-message");
+
+    if (!positionContainer) return;
+
+    positionContainer.innerHTML = "";
+
+    if (message) {
+        message.textContent = "Loading available positions...";
+    }
+
+    try {
+        const { data: positions, error } = await supabaseClient
+            .from("sports_positions")
+            .select("sport_key, position_name, sort_order, is_active")
+            .eq("sport_key", sportKey)
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true });
+
+        if (error) throw error;
+
+        if (!positions || positions.length === 0) {
+            const specialSports = ["tennis", "boxing", "mma"];
+
+            if (specialSports.includes(sportKey)) {
+                if (message) {
+                    message.textContent =
+                        "Competition categories will be loaded for this sport next.";
+                }
+            } else {
+                if (message) {
+                    message.textContent =
+                        "No active positions are available for this sport yet.";
+                }
+            }
+
+            return;
+        }
+
+        if (message) {
+            message.textContent = "Choose a position to explore the plays.";
+        }
+
+        const heading = document.createElement("h3");
+        heading.className = "pic-a-play-position-heading";
+        heading.textContent = "SELECT A POSITION";
+
+        positionContainer.appendChild(heading);
+
+        positions.forEach(position => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "pic-position-btn";
+            button.textContent = position.position_name;
+
+            button.addEventListener("click", function () {
+                positionContainer
+                    .querySelectorAll(".pic-position-btn")
+                    .forEach(btn => btn.classList.remove("active"));
+
+                button.classList.add("active");
+
+                selectedPicAPosition = position.position_name;
+
+                if (message) {
+                    message.textContent =
+                        `${position.position_name} selected. Play choices are the next step.`;
+                }
+
+                console.log("PIC A PLAY selection:", {
+                    sport: selectedPicASportKey,
+                    position: selectedPicAPosition
+                });
+            });
+
+            positionContainer.appendChild(button);
+        });
+
+    } catch (error) {
+        console.error("PIC A PLAY positions error:", error);
+
+        if (message) {
+            message.textContent =
+                "Unable to load positions. Please try again.";
+        }
+    }
+}
+
+
+// Load Pic a Play sports when the page starts.
 loadPicAPlaySports();
+
 
 // LOAD MUSIC FROM SUPABASE
 loadMusicFromSupabase();
