@@ -596,6 +596,7 @@ console.log("OWL PIC connected to Supabase!");
 
 let selectedPicASportKey = null;
 let selectedPicAPosition = null;
+let selectedPicAPositionId = null;
 
 async function loadPicAPlaySports() {
     const container = document.querySelector(".pic-a-play-sport-buttons");
