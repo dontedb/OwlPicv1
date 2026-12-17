@@ -667,8 +667,9 @@ async function loadPicAPlaySports() {
 
                 button.classList.add("active");
 
-                selectedPicASportKey = sport.sport_key;
-                selectedPicAPosition = null;
+               selectedPicASportKey = sport.sport_key;
+selectedPicAPosition = null;
+selectedPicAPositionId = null;
 
                 await loadPicAPlayPositions(sport.sport_key);
             });
