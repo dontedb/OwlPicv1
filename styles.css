@@ -2272,3 +2272,68 @@ footer .hashtag {
         padding: 20px 12px;
     }
 }
+
+/* =====================================
+   PIC A PLAY - POSITION SELECTOR
+   RESPONSIVE FOR LAPTOP AND MOBILE
+===================================== */
+
+.pic-a-play-position-buttons {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 20px auto;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.pic-a-play-position-heading {
+    width: 100%;
+    flex-basis: 100%;
+    text-align: center;
+    color: #d15aff;
+    font-size: 17px;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.pic-position-btn {
+    min-height: 42px;
+    padding: 10px 18px;
+    border: 1px solid #7130a8;
+    border-radius: 10px;
+    background: #100b18;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pic-position-btn:hover,
+.pic-position-btn.active {
+    background: linear-gradient(135deg, #7130a8, #9635d5);
+    border-color: #d15aff;
+    box-shadow: 0 0 12px #a72bff;
+}
+
+@media (max-width: 768px) {
+    .pic-a-play-position-buttons {
+        gap: 9px;
+        padding: 12px 6px;
+    }
+
+    .pic-position-btn {
+        flex: 1 1 calc(50% - 9px);
+        min-width: 0;
+        min-height: 46px;
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    .pic-a-play-position-heading {
+        font-size: 15px;
+    }
+}
