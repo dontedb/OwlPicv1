@@ -530,6 +530,51 @@
 
     </div>
 
+    <!-- COMMUNITY PLAY SUBMISSION -->
+    <div class="pic-a-play-submit">
+
+        <div class="section-heading">
+            <h3>📣 SUBMIT A PLAY</h3>
+            <p>Share your favorite play with the OWL PIC community.</p>
+        </div>
+
+        <form id="pic-a-play-submission-form">
+
+            <label for="pic-play-name">Play Name</label>
+            <input
+                type="text"
+                id="pic-play-name"
+                placeholder="Example: Behind-the-Back Pass"
+                maxlength="120"
+                required
+            >
+
+            <label for="pic-play-description">Description (Optional)</label>
+            <textarea
+                id="pic-play-description"
+                placeholder="Tell us how the play works..."
+                maxlength="500"
+            ></textarea>
+
+            <label for="pic-play-video">Video Link (Optional)</label>
+            <input
+                type="url"
+                id="pic-play-video"
+                placeholder="Paste a video link"
+            >
+
+            <p id="pic-a-play-submission-message"
+               aria-live="polite"></p>
+
+            <button type="submit">
+                SUBMIT YOUR PLAY
+            </button>
+
+        </form>
+
+    </div>
+    <!-- END COMMUNITY PLAY SUBMISSION -->
+
     <!-- SPONSORED ADVERTISEMENT AREA -->
     <div class="pic-a-play-ad">
 
