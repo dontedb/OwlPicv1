@@ -780,9 +780,10 @@ async function loadPicAPlayPositions(sportKey) {
                 }
 
                 console.log("PIC A PLAY selection:", {
-                    sport: selectedPicASportKey,
-                    position: selectedPicAPosition
-                });
+    sport: selectedPicASportKey,
+    position: selectedPicAPosition,
+    positionId: selectedPicAPositionId
+});
             });
 
             positionContainer.appendChild(button);
