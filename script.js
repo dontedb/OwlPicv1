@@ -670,6 +670,7 @@ async function loadPicAPlaySports() {
               selectedPicASportKey = sport.sport_key;
 selectedPicAPosition = null;
 selectedPicAPositionId = null;
+selectedPicAPositionKey = null;                
 await loadPicAPlayPositions(sport.sport_key);
 
                 await loadPicAPlayPositions(sport.sport_key);
