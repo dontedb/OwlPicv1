@@ -667,9 +667,10 @@ async function loadPicAPlaySports() {
                 button.classList.add("active");
 
               selectedPicASportKey = sport.sport_key;
-selectedPicAPosition = null;
-selectedPicAPositionId = null;
-selectedPicAPositionKey = null;                
+let selectedPicASportKey = null;
+let selectedPicAPosition = null;
+let selectedPicAPositionId = null;
+let selectedPicAPositionKey = null;               
 await loadPicAPlayPositions(sport.sport_key);
 
                 await loadPicAPlayPositions(sport.sport_key);
