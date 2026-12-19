@@ -886,7 +886,7 @@ async function loadPicAPlayPlays(sportKey, positionId) {
         }
     }
 }
-
+// Load Pic a Play sports when the page starts.
 loadPicAPlaySports();
 
 // LOAD MUSIC FROM SUPABASE
