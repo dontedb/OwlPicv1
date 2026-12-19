@@ -587,7 +587,6 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("OWL PIC connected to Supabase!");
 
-// =====================================
 
 // =====================================
 // OWL PIC - PIC A PLAY
@@ -597,6 +596,8 @@ console.log("OWL PIC connected to Supabase!");
 let selectedPicASportKey = null;
 let selectedPicAPosition = null;
 let selectedPicAPositionId = null;
+let selectedPicAPositionKey = null;
+
 async function loadPicAPlaySports() {
     const container = document.querySelector(".pic-a-play-sport-buttons");
     const message = document.getElementById("pic-a-play-message");
@@ -617,15 +618,9 @@ async function loadPicAPlaySports() {
         }
 
         const sportOrder = [
-            "basketball",
-            "football",
-            "baseball",
-            "soccer",
-            "tennis",
-            "hockey",
-            "rugby",
-            "boxing",
-            "mma"
+            "basketball", "football", "baseball",
+            "soccer", "tennis", "hockey",
+            "rugby", "boxing", "mma"
         ];
 
         sports.sort((a, b) => {
@@ -638,7 +633,6 @@ async function loadPicAPlaySports() {
 
         container.innerHTML = "";
 
-        // Create the position selector if it does not exist.
         let positionContainer = document.getElementById(
             "pic-a-play-position-buttons"
         );
@@ -666,14 +660,15 @@ async function loadPicAPlaySports() {
 
                 button.classList.add("active");
 
-              selectedPicASportKey = sport.sport_key;
-selectedPicASportKey = sport.sport_key;
-selectedPicAPosition = null;
-selectedPicAPositionId = null;
-selectedPicAPositionKey = null;
+                selectedPicASportKey = sport.sport_key;
+                selectedPicAPosition = null;
+                selectedPicAPositionId = null;
+                selectedPicAPositionKey = null;
 
-await loadPicAPlayPositions(sport.sport_key);
+                await loadPicAPlayPositions(sport.sport_key);
+            });
 
+            // Add each sport button to the page.
             container.appendChild(button);
 
             // Select the first sport when the page loads.
@@ -730,20 +725,10 @@ async function loadPicAPlayPositions(sportKey) {
         if (error) throw error;
 
         if (!positions || positions.length === 0) {
-            const specialSports = ["tennis", "boxing", "mma"];
-
-            if (specialSports.includes(sportKey)) {
-                if (message) {
-                    message.textContent =
-                        "Competition categories will be loaded for this sport next.";
-                }
-            } else {
-                if (message) {
-                    message.textContent =
-                        "No active positions are available for this sport yet.";
-                }
+            if (message) {
+                message.textContent =
+                    "No active positions are available for this sport yet.";
             }
-
             return;
         }
 
@@ -771,19 +756,21 @@ async function loadPicAPlayPositions(sportKey) {
 
                 button.classList.add("active");
 
-               selectedPicAPosition = position.position_name;
-selectedPicAPositionId = position.id;
-selectedPicAPositionKey = position.position_key;
+                selectedPicAPosition = position.position_name;
+                selectedPicAPositionId = position.id;
+                selectedPicAPositionKey = position.position_key;
+
                 if (message) {
                     message.textContent =
-                        `${position.position_name} selected. Play choices are the next step.`;
+                        `${position.position_name} selected.`;
                 }
 
                 console.log("PIC A PLAY selection:", {
-    sport: selectedPicASportKey,
-    position: selectedPicAPosition,
-    positionId: selectedPicAPositionId
-});
+                    sport: selectedPicASportKey,
+                    position: selectedPicAPosition,
+                    positionId: selectedPicAPositionId,
+                    positionKey: selectedPicAPositionKey
+                });
             });
 
             positionContainer.appendChild(button);
@@ -802,7 +789,6 @@ selectedPicAPositionKey = position.position_key;
 
 // Load Pic a Play sports when the page starts.
 loadPicAPlaySports();
-
 
 // LOAD MUSIC FROM SUPABASE
 loadMusicFromSupabase();
