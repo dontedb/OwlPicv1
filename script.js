@@ -723,7 +723,7 @@ async function loadPicAPlayPositions(sportKey) {
     try {
         const { data: positions, error } = await supabaseClient
             .from("sports_positions")
-            .select("sport_key, position_name, sort_order, is_active")
+            .select("id, sport_key, position_key, position_name, sort_order, is_active")
             .eq("sport_key", sportKey)
             .eq("is_active", true)
             .order("sort_order", { ascending: true });
