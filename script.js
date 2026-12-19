@@ -772,8 +772,9 @@ async function loadPicAPlayPositions(sportKey) {
 
                 button.classList.add("active");
 
-                selectedPicAPosition = position.position_name;
+               selectedPicAPosition = position.position_name;
 selectedPicAPositionId = position.id;
+selectedPicAPositionKey = position.position_key;
                 if (message) {
                     message.textContent =
                         `${position.position_name} selected. Play choices are the next step.`;
