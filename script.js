@@ -792,7 +792,8 @@ loadPicAPlayPlays(
 // OWL PIC - LOAD APPROVED PLAYS
 // =====================================
 
-async function loadPicAPlayPlays(sportKey, positionKey) {
+
+async function loadPicAPlayPlays(sportKey, positionId) {
     const container = document.getElementById("pic-a-play-list");
     const message = document.getElementById("pic-a-play-message");
 
@@ -805,14 +806,37 @@ async function loadPicAPlayPlays(sportKey, positionKey) {
     }
 
     try {
-        const { data: plays, error } = await supabaseClient
-            .from("sports_plays")
-            .select("id, sport_key, category_key, play_name, description, video_url, source")
-            .eq("sport_key", sportKey)
-            .eq("category_key", positionKey)
-            .eq("status", "approved");
+        // STEP 1: Find plays connected to the selected position.
+        const { data: positionLinks, error: positionError } =
+            await supabaseClient
+                .from("sports_play_positions")
+                .select("play_id")
+                .eq("position_id", positionId)
+                .eq("sport_key", sportKey);
 
-        if (error) throw error;
+        if (positionError) throw positionError;
+
+        if (!positionLinks || positionLinks.length === 0) {
+            if (message) {
+                message.textContent =
+                    "No approved plays available for this position yet. Be the first to submit one!";
+            }
+            return;
+        }
+
+        // STEP 2: Collect the matching play IDs.
+        const playIds = positionLinks.map(item => item.play_id);
+
+        // STEP 3: Load approved plays for the selected sport.
+        const { data: plays, error: playsError } =
+            await supabaseClient
+                .from("sports_plays")
+                .select("id, sport_key, category_key, play_name, description, video_url, source")
+                .in("id", playIds)
+                .eq("sport_key", sportKey)
+                .eq("status", "approved");
+
+        if (playsError) throw playsError;
 
         if (!plays || plays.length === 0) {
             if (message) {
@@ -826,13 +850,13 @@ async function loadPicAPlayPlays(sportKey, positionKey) {
             message.textContent = `${plays.length} plays available.`;
         }
 
+        // STEP 4: Display approved plays.
         plays.forEach(play => {
             const card = document.createElement("div");
             card.className = "pic-play-card";
 
             const title = document.createElement("h3");
             title.textContent = play.play_name;
-
             card.appendChild(title);
 
             if (play.description) {
@@ -863,7 +887,6 @@ async function loadPicAPlayPlays(sportKey, positionKey) {
     }
 }
 
-// Load Pic a Play sports when the page starts.
 loadPicAPlaySports();
 
 // LOAD MUSIC FROM SUPABASE
