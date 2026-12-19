@@ -785,7 +785,80 @@ async function loadPicAPlayPositions(sportKey) {
         }
     }
 }
+// =====================================
+// OWL PIC - LOAD APPROVED PLAYS
+// =====================================
 
+async function loadPicAPlayPlays(sportKey, positionKey) {
+    const container = document.getElementById("pic-a-play-list");
+    const message = document.getElementById("pic-a-play-message");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    if (message) {
+        message.textContent = "Loading plays...";
+    }
+
+    try {
+        const { data: plays, error } = await supabaseClient
+            .from("sports_plays")
+            .select("id, sport_key, category_key, play_name, description, video_url, source")
+            .eq("sport_key", sportKey)
+            .eq("category_key", positionKey)
+            .eq("status", "approved");
+
+        if (error) throw error;
+
+        if (!plays || plays.length === 0) {
+            if (message) {
+                message.textContent =
+                    "No approved plays available for this position yet. Be the first to submit one!";
+            }
+            return;
+        }
+
+        if (message) {
+            message.textContent = `${plays.length} plays available.`;
+        }
+
+        plays.forEach(play => {
+            const card = document.createElement("div");
+            card.className = "pic-play-card";
+
+            const title = document.createElement("h3");
+            title.textContent = play.play_name;
+
+            card.appendChild(title);
+
+            if (play.description) {
+                const description = document.createElement("p");
+                description.textContent = play.description;
+                card.appendChild(description);
+            }
+
+            if (play.video_url) {
+                const link = document.createElement("a");
+                link.href = play.video_url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Watch Play";
+                card.appendChild(link);
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("PIC A PLAY loading error:", error);
+
+        if (message) {
+            message.textContent =
+                "Unable to load plays. Please try again.";
+        }
+    }
+}
 
 // Load Pic a Play sports when the page starts.
 loadPicAPlaySports();
