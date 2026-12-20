@@ -749,7 +749,7 @@ async function loadPicAPlayPositions(sportKey) {
             button.className = "pic-position-btn";
             button.textContent = position.position_name;
 
-            button.addEventListener("click", function () {
+            button.addEventListener("click", async function () {
                 positionContainer
                     .querySelectorAll(".pic-position-btn")
                     .forEach(btn => btn.classList.remove("active"));
