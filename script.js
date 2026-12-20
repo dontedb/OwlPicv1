@@ -759,9 +759,9 @@ async function loadPicAPlayPositions(sportKey) {
                 selectedPicAPosition = position.position_name;
                 selectedPicAPositionId = position.id;
                 selectedPicAPositionKey = position.position_key;
-loadPicAPlayPlays(
+await loadPicAPlayPlays(
     selectedPicASportKey,
-    selectedPicAPositionKey
+    selectedPicAPositionId
 );
                 if (message) {
                     message.textContent =
