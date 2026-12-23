@@ -763,10 +763,6 @@ await loadPicAPlayPlays(
     selectedPicASportKey,
     selectedPicAPositionId
 );
-                if (message) {
-                    message.textContent =
-                        `${position.position_name} selected.`;
-                }
 
                 console.log("PIC A PLAY selection:", {
                     sport: selectedPicASportKey,
