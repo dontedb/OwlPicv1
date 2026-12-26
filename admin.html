@@ -330,35 +330,60 @@
             </div>
         </section>
 
-        <section id="advertising">
-            <h2 class="section-title">Advertising & Sponsorships</h2>
-            <div class="admin-section">
-                <p>Manage future advertising campaigns, sponsorships, and placements.</p>
-                <p class="coming-soon">Advertising is reserved and inactive until monetization begins.</p>
-            </div>
-        </section>
+       
+<section id="advertising">
+    <h2 class="section-title">Advertising & Sponsorships</h2>
 
-        <section id="reports">
-            <h2 class="section-title">Reports & Complaints</h2>
-            <div class="admin-section">
-                <p class="coming-soon">Coming Soon — community reports and safety management.</p>
-            </div>
-        </section>
+    <div class="admin-section">
+        <h3>Advertising Controls</h3>
+        <p>Manage OWL PIC advertising and sponsored placements.</p>
 
-        <section id="live">
-            <h2 class="section-title">Live Management</h2>
-            <div class="admin-section">
-                <p class="coming-soon">Coming Soon — creator sessions and live activity.</p>
-            </div>
-        </section>
+        <label for="ad-mode">Advertising Mode</label>
+        <select id="ad-mode">
+            <option value="automatic">Automatic Rotation</option>
+            <option value="manual">Manual Selection</option>
+            <option value="hybrid">Hybrid Rotation</option>
+        </select>
 
-        <section id="financial">
-            <h2 class="section-title">Financial Management</h2>
-            <div class="admin-section">
-                <p>Owner and authorized Financial Group access only.</p>
-                <p class="coming-soon">Financial reports, advertising revenue, invoices, and payments will be connected next.</p>
-            </div>
-        </section>
+        <br><br>
+
+        <label for="third-slot-mode">Pic a Play Third Slot</label>
+        <select id="third-slot-mode">
+            <option value="plays">Three Fan Plays</option>
+            <option value="advertisement">Sponsored Advertisement</option>
+        </select>
+
+        <br><br>
+
+        <label>
+            <input type="checkbox" id="advertising-enabled">
+            Enable Advertising
+        </label>
+
+        <br><br>
+
+        <button class="admin-button" type="button"
+            id="save-ad-settings-button">
+            Save Advertising Settings
+        </button>
+
+        <p id="ad-settings-status">
+            Advertising settings are currently disabled.
+        </p>
+    </div>
+
+    <div class="admin-section">
+        <h3>Advertising Campaigns</h3>
+        <p>Campaign management will be connected next.</p>
+        <div id="advertising-campaign-list"></div>
+    </div>
+
+    <div class="admin-section">
+        <h3>Advertising Performance</h3>
+        <p>Impressions and clicks will appear here.</p>
+        <div id="advertising-performance"></div>
+    </div>
+</section>
 
     </main>
 
