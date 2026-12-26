@@ -1593,6 +1593,7 @@ async function reviewPhoto(submissionId, action) {
 
     if (currentAdminRole === "owner") {
     loadAdvertisingSettings();
+    loadUniversalCampaigns();
     loadPendingPhotos();
     loadMusicVotes();
     loadMusicModerationLists();
