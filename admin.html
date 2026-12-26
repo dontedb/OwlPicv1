@@ -374,8 +374,90 @@
 
     <div class="admin-section">
         <h3>Advertising Campaigns</h3>
-        <p>Campaign management will be connected next.</p>
-        <div id="advertising-campaign-list"></div>
+       
+<form id="universal-campaign-form" class="admin-section">
+
+    <h3>Create Universal Campaign</h3>
+
+    <label for="campaign-advertiser">Advertiser / Company</label>
+    <input
+        type="text"
+        id="campaign-advertiser"
+        required
+        placeholder="Example: Nike"
+    >
+
+    <label for="campaign-name">Campaign Name</label>
+    <input
+        type="text"
+        id="campaign-name"
+        required
+        placeholder="Example: Holiday Promotion"
+    >
+
+    <h3>Select OWL PIC Sections</h3>
+    <p>Select every section where this campaign may appear.</p>
+
+    <label><input type="checkbox" name="campaign-sections" value="fashion"> Fashion</label>
+    <label><input type="checkbox" name="campaign-sections" value="music"> Music</label>
+    <label><input type="checkbox" name="campaign-sections" value="sports"> Sports / Pic a Play</label>
+    <label><input type="checkbox" name="campaign-sections" value="trending"> Trending Now</label>
+    <label><input type="checkbox" name="campaign-sections" value="build_the_look"> Build the Look</label>
+    <label><input type="checkbox" name="campaign-sections" value="community"> Community Looks</label>
+
+    <label for="campaign-start">Campaign Start Date</label>
+    <input type="datetime-local" id="campaign-start">
+
+    <label for="campaign-end">Campaign End Date</label>
+    <input type="datetime-local" id="campaign-end">
+
+    <h3>First Advertisement</h3>
+
+    <label for="campaign-ad-name">Advertisement Name</label>
+    <input
+        type="text"
+        id="campaign-ad-name"
+        required
+        placeholder="Example: Nike Basketball Shoes"
+    >
+
+    <label for="campaign-creative-type">Creative Type</label>
+    <select id="campaign-creative-type">
+        <option value="image">Image</option>
+        <option value="video">Video</option>
+    </select>
+
+    <label for="campaign-creative-url">Image / Video URL</label>
+    <input
+        type="url"
+        id="campaign-creative-url"
+        required
+        placeholder="https://example.com/ad-image.jpg"
+    >
+
+    <label for="campaign-destination">Destination Website</label>
+    <input
+        type="url"
+        id="campaign-destination"
+        placeholder="https://example.com"
+    >
+
+    <button
+        type="submit"
+        class="admin-button"
+        id="create-campaign-button"
+    >
+        Save Campaign as Draft
+    </button>
+
+    <p id="campaign-form-status">
+        New campaigns will be saved as drafts.
+    </p>
+
+</form>
+
+<div id="advertising-campaign-list"></div>
+
     </div>
 
     <div class="admin-section">
