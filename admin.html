@@ -1016,6 +1016,188 @@ document
     .getElementById("save-ad-settings-button")
     ?.addEventListener("click", saveAdvertisingSettings);
 
+// ==========================================
+// OWL PIC - SAVE UNIVERSAL CAMPAIGN
+// ==========================================
+
+async function saveUniversalCampaign(event) {
+    event.preventDefault();
+
+    const form = document.getElementById("universal-campaign-form");
+    const status = document.getElementById("campaign-form-status");
+    const button = document.getElementById("create-campaign-button");
+
+    let campaignId = null;
+
+    try {
+        button.disabled = true;
+        status.textContent = "Saving campaign...";
+
+        const advertiser =
+            document.getElementById("campaign-advertiser").value.trim();
+
+        const campaignName =
+            document.getElementById("campaign-name").value.trim();
+
+        const adName =
+            document.getElementById("campaign-ad-name").value.trim();
+
+        const creativeType =
+            document.getElementById("campaign-creative-type").value;
+
+        const creativeUrl =
+            document.getElementById("campaign-creative-url").value.trim();
+
+        const destinationUrl =
+            document.getElementById("campaign-destination").value.trim();
+
+        const sections = Array.from(
+            document.querySelectorAll(
+                'input[name="campaign-sections"]:checked'
+            )
+        ).map(input => input.value);
+
+        if (sections.length === 0) {
+            throw new Error("Select at least one OWL PIC section.");
+        }
+
+        const startValue =
+            document.getElementById("campaign-start").value;
+
+        const endValue =
+            document.getElementById("campaign-end").value;
+
+        const startAt = startValue
+            ? new Date(startValue).toISOString()
+            : null;
+
+        const endAt = endValue
+            ? new Date(endValue).toISOString()
+            : null;
+
+        if (startAt && endAt && new Date(endAt) <= new Date(startAt)) {
+            throw new Error("The end date must be after the start date.");
+        }
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user) {
+            throw new Error("Please sign in again.");
+        }
+
+        // Create the universal campaign.
+        // The creative URL is also stored here to satisfy
+        // the existing campaign table's required field.
+
+        const { data: campaign, error: campaignError } =
+            await supabaseClient
+                .from("advertising_campaigns")
+                .insert({
+                    advertiser_name: advertiser,
+                    campaign_name: campaignName,
+                    sport_key: "all",
+                    creative_url: creativeUrl,
+                    destination_url: destinationUrl || null,
+                    start_at: startAt,
+                    end_at: endAt,
+                    status: "draft",
+                    created_by: userData.user.id
+                })
+                .select("id")
+                .single();
+
+        if (campaignError) throw campaignError;
+
+        campaignId = campaign.id;
+
+        // Create the first advertisement.
+
+        const { data: ad, error: adError } =
+            await supabaseClient
+                .from("advertising_campaign_ads")
+                .insert({
+                    campaign_id: campaignId,
+                    ad_name: adName,
+                    creative_type: creativeType,
+                    creative_url: creativeUrl,
+                    destination_url: destinationUrl || null,
+                    status: "draft",
+                    display_order: 1
+                })
+                .select("id")
+                .single();
+
+        if (adError) throw adError;
+
+        // Connect the campaign to selected sections.
+
+        const campaignPlacements = sections.map(section => ({
+            campaign_id: campaignId,
+            section_key: section,
+            placement_key: "primary",
+            target_key: "all",
+            is_active: true
+        }));
+
+        const { error: campaignPlacementError } =
+            await supabaseClient
+                .from("advertising_campaign_placements")
+                .insert(campaignPlacements);
+
+        if (campaignPlacementError) throw campaignPlacementError;
+
+        // Connect the advertisement to those same sections.
+
+        const adPlacements = sections.map(section => ({
+            ad_id: ad.id,
+            section_key: section,
+            placement_key: "primary",
+            target_key: "all",
+            is_active: true
+        }));
+
+        const { error: adPlacementError } =
+            await supabaseClient
+                .from("advertising_ad_placements")
+                .insert(adPlacements);
+
+        if (adPlacementError) throw adPlacementError;
+
+        status.textContent =
+            "Campaign saved successfully as a draft!";
+
+        form.reset();
+
+    } catch (error) {
+        console.error("UNIVERSAL CAMPAIGN ERROR:", error);
+
+        // Remove the incomplete campaign and its related
+        // records if a later step fails.
+
+        if (campaignId) {
+            const { error: cleanupError } = await supabaseClient
+                .from("advertising_campaigns")
+                .delete()
+                .eq("id", campaignId);
+
+            if (cleanupError) {
+                console.error("CAMPAIGN CLEANUP ERROR:", cleanupError);
+            }
+        }
+
+        status.textContent =
+            "Unable to save campaign: " + error.message;
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document
+    .getElementById("universal-campaign-form")
+    ?.addEventListener("submit", saveUniversalCampaign);
+
        async function checkAdminAccess() {
 
     const message = document.getElementById("access-message");
