@@ -1198,6 +1198,135 @@ document
     .getElementById("universal-campaign-form")
     ?.addEventListener("submit", saveUniversalCampaign);
 
+// ==========================================
+// OWL PIC - UNIVERSAL CAMPAIGN MANAGEMENT LIST
+// ==========================================
+
+async function loadUniversalCampaigns() {
+
+    const container =
+        document.getElementById("advertising-campaign-list");
+
+    if (!container) return;
+
+    container.textContent = "Loading advertising campaigns...";
+
+    try {
+
+        const [
+            campaignResult,
+            placementResult,
+            adResult
+        ] = await Promise.all([
+
+            supabaseClient
+                .from("advertising_campaigns")
+                .select("id, advertiser_name, campaign_name, status, start_at, end_at, created_at")
+                .order("created_at", { ascending: false }),
+
+            supabaseClient
+                .from("advertising_campaign_placements")
+                .select("campaign_id, section_key"),
+
+            supabaseClient
+                .from("advertising_campaign_ads")
+                .select("id, campaign_id, ad_name, status")
+
+        ]);
+
+        if (campaignResult.error) throw campaignResult.error;
+        if (placementResult.error) throw placementResult.error;
+        if (adResult.error) throw adResult.error;
+
+        const campaigns = campaignResult.data || [];
+        const placements = placementResult.data || [];
+        const ads = adResult.data || [];
+
+        container.innerHTML = "";
+
+        if (campaigns.length === 0) {
+            container.textContent = "No campaigns have been created yet.";
+            return;
+        }
+
+        campaigns.forEach(campaign => {
+
+            const card = document.createElement("div");
+
+            card.style.background = "#21172b";
+            card.style.border = "1px solid #7130a8";
+            card.style.borderRadius = "10px";
+            card.style.padding = "18px";
+            card.style.marginTop = "15px";
+
+            const heading = document.createElement("h3");
+            heading.textContent = campaign.campaign_name;
+            heading.style.color = "#c58aff";
+
+            const advertiser = document.createElement("p");
+            advertiser.textContent =
+                "Advertiser: " + campaign.advertiser_name;
+
+            const status = document.createElement("p");
+            status.textContent =
+                "Campaign Status: " + campaign.status.toUpperCase();
+
+            const campaignSections = placements
+                .filter(item => item.campaign_id === campaign.id)
+                .map(item => item.section_key);
+
+            const sections = document.createElement("p");
+            sections.textContent =
+                "Sections: " +
+                (campaignSections.length
+                    ? [...new Set(campaignSections)].join(", ")
+                    : "None assigned");
+
+            const campaignAds = ads.filter(
+                item => item.campaign_id === campaign.id
+            );
+
+            const adHeading = document.createElement("h4");
+            adHeading.textContent =
+                "Advertisements (" + campaignAds.length + ")";
+
+            card.appendChild(heading);
+            card.appendChild(advertiser);
+            card.appendChild(status);
+            card.appendChild(sections);
+            card.appendChild(adHeading);
+
+            if (campaignAds.length === 0) {
+
+                const noAds = document.createElement("p");
+                noAds.textContent = "No advertisements attached.";
+                card.appendChild(noAds);
+
+            } else {
+
+                campaignAds.forEach(ad => {
+
+                    const adDetails = document.createElement("p");
+
+                    adDetails.textContent =
+                        ad.ad_name + " — " + ad.status.toUpperCase();
+
+                    card.appendChild(adDetails);
+                });
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+
+        console.error("UNIVERSAL CAMPAIGN LIST ERROR:", error);
+
+        container.textContent =
+            "Unable to load campaigns: " + error.message;
+    }
+}
+
        async function checkAdminAccess() {
 
     const message = document.getElementById("access-message");
