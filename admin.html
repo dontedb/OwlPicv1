@@ -1199,10 +1199,11 @@ async function reviewPhoto(submissionId, action) {
     }
 
     if (currentAdminRole === "owner") {
-        loadPendingPhotos();
-        loadMusicVotes();
-        loadMusicModerationLists();
-    }
+    loadAdvertisingSettings();
+    loadPendingPhotos();
+    loadMusicVotes();
+    loadMusicModerationLists();
+}
 
     else if (
         currentAdminRole === "music_admin" ||
