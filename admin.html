@@ -851,6 +851,89 @@ document
     .getElementById("refresh-music-button")
     ?.addEventListener("click", loadMusicModerationLists);
 
+// =====================================
+// OWL PIC - ADVERTISING SETTINGS
+// =====================================
+
+async function loadAdvertisingSettings() {
+    const status = document.getElementById("ad-settings-status");
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("advertising_settings")
+            .select("*")
+            .eq("id", true)
+            .single();
+
+        if (error) throw error;
+
+        document.getElementById("ad-mode").value =
+            data.ad_mode;
+
+        document.getElementById("third-slot-mode").value =
+            data.third_slot_mode;
+
+        document.getElementById("advertising-enabled").checked =
+            data.advertising_enabled;
+
+        status.textContent =
+            "Advertising settings loaded successfully.";
+
+    } catch (error) {
+        console.error("AD SETTINGS LOAD ERROR:", error);
+        status.textContent =
+            "Unable to load advertising settings: " + error.message;
+    }
+}
+
+async function saveAdvertisingSettings() {
+    const button = document.getElementById("save-ad-settings-button");
+    const status = document.getElementById("ad-settings-status");
+
+    button.disabled = true;
+    status.textContent = "Saving advertising settings...";
+
+    try {
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user) {
+            throw new Error("Please sign in again.");
+        }
+
+        const settings = {
+            id: true,
+            ad_mode: document.getElementById("ad-mode").value,
+            third_slot_mode:
+                document.getElementById("third-slot-mode").value,
+            advertising_enabled:
+                document.getElementById("advertising-enabled").checked,
+            updated_by: userData.user.id,
+            updated_at: new Date().toISOString()
+        };
+
+        const { error } = await supabaseClient
+            .from("advertising_settings")
+            .upsert(settings, { onConflict: "id" });
+
+        if (error) throw error;
+
+        status.textContent =
+            "Advertising settings saved successfully.";
+
+    } catch (error) {
+        console.error("AD SETTINGS SAVE ERROR:", error);
+        status.textContent =
+            "Unable to save settings: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document
+    .getElementById("save-ad-settings-button")
+    ?.addEventListener("click", saveAdvertisingSettings);
+
        async function checkAdminAccess() {
 
     const message = document.getElementById("access-message");
