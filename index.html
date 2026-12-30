@@ -299,6 +299,24 @@
                 required
             >
 
+            <div id="look-photo-preview-area" class="look-photo-preview-area" hidden>
+                <p class="look-preview-heading">PREVIEW YOUR PHOTO</p>
+                <img id="look-photo-preview" class="look-photo-preview" alt="Preview of your selected outfit photo">
+                <label for="look-photo-filter">Choose a Free Filter</label>
+                <select id="look-photo-filter">
+                    <option value="original">Original</option>
+                    <option value="vintage">Vintage</option>
+                    <option value="grayscale">Black &amp; White</option>
+                    <option value="warm">Warm</option>
+                    <option value="cool">Cool</option>
+                    <option value="bright">Bright</option>
+                </select>
+                <button type="button" id="remove-look-photo" class="look-remove-photo-button">
+                    REMOVE PHOTO
+                </button>
+                <p class="look-private-note">Your selected filter will be applied to the photo you share.</p>
+            </div>
+
             <label for="look-caption">Tell Us About Your Look</label>
             <textarea
                 id="look-caption"
