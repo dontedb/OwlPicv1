@@ -1268,8 +1268,44 @@ async function loadUniversalCampaigns() {
                 "Advertiser: " + campaign.advertiser_name;
 
             const status = document.createElement("p");
-            status.textContent =
-                "Campaign Status: " + campaign.status.toUpperCase();
+
+status.textContent =
+    "Campaign Status: " + campaign.status.toUpperCase();
+
+const actionContainer = document.createElement("div");
+
+actionContainer.style.marginTop = "15px";
+actionContainer.style.display = "flex";
+actionContainer.style.gap = "10px";
+actionContainer.style.flexWrap = "wrap";
+
+if (campaign.status !== "approved") {
+
+    const approveButton = document.createElement("button");
+
+    approveButton.textContent = "Approve Campaign";
+    approveButton.className = "admin-button";
+
+    approveButton.onclick = () => {
+        updateUniversalCampaignStatus(campaign.id, "approved");
+    };
+
+    actionContainer.appendChild(approveButton);
+}
+
+if (campaign.status !== "paused") {
+
+    const pauseButton = document.createElement("button");
+
+    pauseButton.textContent = "Pause Campaign";
+    pauseButton.className = "admin-button";
+
+    pauseButton.onclick = () => {
+        updateUniversalCampaignStatus(campaign.id, "paused");
+    };
+
+    actionContainer.appendChild(pauseButton);
+}
 
             const campaignSections = placements
                 .filter(item => item.campaign_id === campaign.id)
