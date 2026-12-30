@@ -1010,8 +1010,140 @@ async function loadPicAPlayPlays(sportKey, positionId) {
 loadPicAPlaySports();
 
 // LOAD MUSIC FROM SUPABASE
+// =====================================
+// OWL PIC - GO-GO SPONSORED ADVERTISING
+// Uses the existing universal advertising campaign system.
+// =====================================
+
+async function loadGoGoSponsoredAds() {
+    const container = document.getElementById("gogo-sponsored-content");
+    if (!container) return;
+
+    try {
+        const { data: placements, error: placementError } =
+            await supabaseClient
+                .from("advertising_ad_placements")
+                .select("ad_id")
+                .eq("section_key", "gogo")
+                .eq("is_active", true);
+
+        if (placementError) throw placementError;
+
+        const adIds = [...new Set((placements || []).map(item => item.ad_id).filter(Boolean))];
+
+        if (adIds.length === 0) {
+            container.textContent = "Go-Go advertising opportunities available.";
+            return;
+        }
+
+        const { data: ads, error: adsError } =
+            await supabaseClient
+                .from("advertising_campaign_ads")
+                .select("id, campaign_id, ad_name, creative_type, creative_url, destination_url, display_order")
+                .in("id", adIds);
+
+        if (adsError) throw adsError;
+
+        const campaignIds = [...new Set((ads || []).map(ad => ad.campaign_id).filter(Boolean))];
+        if (campaignIds.length === 0) {
+            container.textContent = "Go-Go advertising opportunities available.";
+            return;
+        }
+
+        const { data: campaigns, error: campaignsError } =
+            await supabaseClient
+                .from("advertising_campaigns")
+                .select("id, status, start_at, end_at")
+                .in("id", campaignIds)
+                .eq("status", "approved");
+
+        if (campaignsError) throw campaignsError;
+
+        const now = Date.now();
+        const activeCampaignIds = new Set((campaigns || [])
+            .filter(campaign =>
+                (!campaign.start_at || new Date(campaign.start_at).getTime() <= now) &&
+                (!campaign.end_at || new Date(campaign.end_at).getTime() >= now)
+            )
+            .map(campaign => campaign.id));
+
+        const activeAds = (ads || [])
+            .filter(ad => activeCampaignIds.has(ad.campaign_id) && ad.creative_url)
+            .sort((left, right) => (left.display_order || 0) - (right.display_order || 0));
+
+        container.innerHTML = "";
+
+        if (activeAds.length === 0) {
+            container.textContent = "Go-Go advertising opportunities available.";
+            return;
+        }
+
+        activeAds.forEach(ad => {
+            let creativeUrl;
+            try {
+                creativeUrl = new URL(ad.creative_url);
+                if (!["https:", "http:"].includes(creativeUrl.protocol)) return;
+            } catch {
+                return;
+            }
+
+            const card = document.createElement("div");
+            card.className = "gogo-sponsored-card";
+
+            const title = document.createElement("p");
+            title.className = "gogo-sponsored-title";
+            title.textContent = ad.ad_name || "Sponsored promotion";
+            card.appendChild(title);
+
+            let creative;
+            if (ad.creative_type === "video") {
+                creative = document.createElement("video");
+                creative.controls = true;
+                creative.preload = "metadata";
+                creative.src = creativeUrl.href;
+            } else {
+                creative = document.createElement("img");
+                creative.src = creativeUrl.href;
+                creative.alt = ad.ad_name || "Sponsored Go-Go promotion";
+                creative.loading = "lazy";
+            }
+            creative.className = "gogo-sponsored-creative";
+
+            if (ad.destination_url) {
+                try {
+                    const destination = new URL(ad.destination_url);
+                    if (["https:", "http:"].includes(destination.protocol)) {
+                        const link = document.createElement("a");
+                        link.href = destination.href;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.appendChild(creative);
+                        card.appendChild(link);
+                    } else {
+                        card.appendChild(creative);
+                    }
+                } catch {
+                    card.appendChild(creative);
+                }
+            } else {
+                card.appendChild(creative);
+            }
+
+            container.appendChild(card);
+        });
+
+        if (!container.children.length) {
+            container.textContent = "Go-Go advertising opportunities available.";
+        }
+    } catch (error) {
+        console.error("Go-Go advertising could not be loaded:", error);
+        container.textContent = "Sponsored promotions are temporarily unavailable.";
+    }
+}
+
 initializeGoGoMusicTabs();
 loadMusicFromSupabase();
+loadGoGoSponsoredAds();
  // OWL PIC - APPLE MUSIC CATALOG SEARCH
 // Search clean music only. OWL PIC does not host or play songs.
 
