@@ -1573,16 +1573,34 @@ async function checkUserLogin() {
 document.getElementById("signup-form")?.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const username = document.getElementById("display-name").value;
-    const email = document.getElementById("signup-email").value;
+    const legalCheckbox = document.getElementById("legal-acceptance");
+    if (!legalCheckbox || !legalCheckbox.checked) {
+        alert("Please accept all five OWL PIC legal documents before creating your account.");
+        return;
+    }
+
+    const username = document.getElementById("display-name").value.trim();
+    const email = document.getElementById("signup-email").value.trim();
     const password = document.getElementById("signup-password").value;
+    const legalVersion = "2026-12-30-v1";
+    const legalDocuments = [
+        "terms",
+        "privacy",
+        "community",
+        "content",
+        "copyright"
+    ];
 
     const { data, error } = await supabaseClient.auth.signUp({
         email: email,
         password: password,
         options: {
             data: {
-                username: username
+                username: username,
+                legal_terms_version: legalVersion,
+                legal_accepted_documents: legalDocuments,
+                legal_accepted_at: new Date().toISOString(),
+                signup_method: "email"
             }
         }
     });
