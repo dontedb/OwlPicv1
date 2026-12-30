@@ -1739,7 +1739,7 @@ document.getElementById("look-upload-form")
             return;
         }
 
-        const form = event.currentTarget;
+
         const button = form.querySelector('button[type="submit"]');
 
         button.disabled = true;
