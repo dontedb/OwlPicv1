@@ -2475,3 +2475,26 @@ footer .hashtag {
         max-height: 70vh;
     }
 }
+
+
+/* Owner-only control for removing a Community Look. */
+.look-delete-button {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    margin: 12px auto 4px;
+    padding: 10px 14px;
+    border: 1px solid #9635d5;
+    border-radius: 8px;
+    background: #160d20;
+    color: #f0d7ff;
+    font-weight: 700;
+    cursor: pointer;
+}
+.look-delete-button:hover {
+    background: #321044;
+}
+.look-delete-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
