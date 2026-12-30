@@ -1740,11 +1740,41 @@ document.getElementById("look-upload-form")
         const caption = document.getElementById("look-caption").value.trim();
         const visibility = document.getElementById("look-visibility").value;
 
-        // Do not publish a one-person look until recipient lookup,
-        // database permissions, and private image access are enabled.
+        // Resolve the recipient by their exact OWL PIC username.
+        let recipientUserId = null;
+
         if (visibility === "one_person") {
-            alert("Send to One Person is being set up securely. Please choose Everyone, Followers Only, or Only Me for now.");
-            return;
+            const recipientUsername = lookRecipientUsername?.value.trim();
+
+            if (!recipientUsername) {
+                alert("Please enter the recipient's OWL PIC username.");
+                return;
+            }
+
+            const { data: recipientProfile, error: recipientError } =
+                await supabaseClient
+                    .from("profiles")
+                    .select("id, username")
+                    .eq("username", recipientUsername)
+                    .maybeSingle();
+
+            if (recipientError) {
+                console.error("Recipient lookup error:", recipientError);
+                alert("We couldn't verify that username. Please try again.");
+                return;
+            }
+
+            if (!recipientProfile) {
+                alert("We couldn't find that OWL PIC username. Check the spelling and try again.");
+                return;
+            }
+
+            if (recipientProfile.id === user.id) {
+                alert("Choose another OWL PIC member. You cannot send a private look to yourself.");
+                return;
+            }
+
+            recipientUserId = recipientProfile.id;
         }
 
         if (!file) {
@@ -1802,7 +1832,8 @@ document.getElementById("look-upload-form")
                         closet_id: null,
                         caption: caption,
                         image_path: imagePath,
-                        visibility: visibility
+                        visibility: visibility,
+                        recipient_user_id: recipientUserId
                     });
 
             if (postError) throw postError;
@@ -1810,6 +1841,9 @@ document.getElementById("look-upload-form")
             alert("Your look has been shared!");
 
             form.reset();
+
+            if (lookRecipientArea) lookRecipientArea.hidden = true;
+            if (lookRecipientUsername) lookRecipientUsername.required = false;
 
             await displayLookGallery();
 
