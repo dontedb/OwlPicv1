@@ -1279,11 +1279,19 @@ actionContainer.style.display = "flex";
 actionContainer.style.gap = "10px";
 actionContainer.style.flexWrap = "wrap";
 
-if (campaign.status !== "approved") {
+if (
+    campaign.status === "draft" ||
+    campaign.status === "pending" ||
+    campaign.status === "paused"
+) {
 
     const approveButton = document.createElement("button");
 
-    approveButton.textContent = "Approve Campaign";
+    approveButton.textContent =
+        campaign.status === "paused"
+            ? "Resume Campaign"
+            : "Approve Campaign";
+
     approveButton.className = "admin-button";
 
     approveButton.onclick = () => {
@@ -1292,7 +1300,6 @@ if (campaign.status !== "approved") {
 
     actionContainer.appendChild(approveButton);
 }
-
 if (campaign.status !== "paused") {
 
     const pauseButton = document.createElement("button");
