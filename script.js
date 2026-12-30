@@ -132,6 +132,18 @@ function saveVotes() {
 }
 
 // Find a product using its ID.
+// Only render external destinations that use secure HTTPS URLs.
+function getSafeExternalUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return null;
+    try {
+        const url = new URL(value, window.location.origin);
+        if (url.protocol !== "https:" || !url.hostname) return null;
+        return url.href;
+    } catch {
+        return null;
+    }
+}
+
 function findProduct(productId) {
     for (const category of categories) {
         const product = category.items.find(item => item.id === productId);
@@ -562,9 +574,10 @@ function displayMusic() {
         card.appendChild(voteCount);
         card.appendChild(button);
 
-        if (song.external_url) {
+        const safeSongUrl = getSafeExternalUrl(song.external_url);
+        if (safeSongUrl) {
             const link = document.createElement("a");
-            link.href = song.external_url;
+            link.href = safeSongUrl;
             link.textContent = "Listen on " + (song.provider || "music service");
             link.target = "_blank";
             link.rel = "noopener noreferrer";
@@ -641,9 +654,10 @@ function displayGoGoMusic(category = currentGoGoCategory) {
         card.appendChild(voteCount);
         card.appendChild(button);
 
-        if (song.external_url) {
+        const safeSongUrl = getSafeExternalUrl(song.external_url);
+        if (safeSongUrl) {
             const link = document.createElement("a");
-            link.href = song.external_url;
+            link.href = safeSongUrl;
             link.textContent = "Listen on " + (song.provider || "music service");
             link.target = "_blank";
             link.rel = "noopener noreferrer";
@@ -985,9 +999,10 @@ async function loadPicAPlayPlays(sportKey, positionId) {
                 card.appendChild(description);
             }
 
-            if (play.video_url) {
+            const safePlayUrl = getSafeExternalUrl(play.video_url);
+            if (safePlayUrl) {
                 const link = document.createElement("a");
-                link.href = play.video_url;
+                link.href = safePlayUrl;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
                 link.textContent = "Watch Play";
@@ -1077,7 +1092,7 @@ async function loadGoGoSponsoredAds() {
             let creativeUrl;
             try {
                 creativeUrl = new URL(ad.creative_url);
-                if (!["https:", "http:"].includes(creativeUrl.protocol)) return;
+                if (creativeUrl.protocol !== "https:") return;
             } catch {
                 return;
             }
@@ -1107,7 +1122,7 @@ async function loadGoGoSponsoredAds() {
             if (ad.destination_url) {
                 try {
                     const destination = new URL(ad.destination_url);
-                    if (["https:", "http:"].includes(destination.protocol)) {
+                    if (destination.protocol === "https:") {
                         const link = document.createElement("a");
                         link.href = destination.href;
                         link.target = "_blank";
