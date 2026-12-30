@@ -2587,3 +2587,47 @@ footer .hashtag {
     background: #321044;
     box-shadow: 0 0 12px rgba(209, 90, 255, 0.25);
 }
+
+
+/* OWL PIC - GO-GO SPONSORED ADVERTISING */
+.gogo-sponsored-area {
+    margin: 28px auto 8px;
+    padding: 18px;
+    max-width: 1100px;
+    border: 1px solid #7130a8;
+    border-radius: 14px;
+    background: rgba(8, 7, 12, 0.82);
+    box-shadow: 0 0 18px rgba(167, 43, 255, 0.12);
+    text-align: center;
+}
+
+.gogo-sponsored-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #d8a2ff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+.gogo-sponsored-card {
+    max-width: 720px;
+    margin: 12px auto;
+    padding: 14px;
+    border: 1px solid rgba(150, 53, 213, 0.55);
+    border-radius: 12px;
+    background: rgba(33, 23, 43, 0.72);
+}
+
+.gogo-sponsored-title {
+    margin: 0 0 10px;
+    font-weight: 700;
+}
+
+.gogo-sponsored-creative {
+    display: block;
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 8px;
+}
