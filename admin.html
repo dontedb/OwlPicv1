@@ -1263,11 +1263,25 @@ async function loadUniversalCampaigns() {
             heading.textContent = campaign.campaign_name;
             heading.style.color = "#c58aff";
 
-            const advertiser = document.createElement("p");
-            advertiser.textContent =
-                "Advertiser: " + campaign.advertiser_name;
+           const advertiser = document.createElement("p");
+advertiser.textContent =
+    "Advertiser: " + campaign.advertiser_name;
 
-            const status = document.createElement("p");
+const schedule = document.createElement("p");
+
+const startDate = campaign.start_at
+    ? new Date(campaign.start_at).toLocaleString()
+    : "Not scheduled";
+
+const endDate = campaign.end_at
+    ? new Date(campaign.end_at).toLocaleString()
+    : "No end date";
+
+schedule.textContent =
+    "Starts: " + startDate +
+    " | Ends: " + endDate;
+
+const status = document.createElement("p");
 
 status.textContent =
     "Campaign Status: " + campaign.status.toUpperCase();
