@@ -1882,6 +1882,12 @@ async function displayLookGallery() {
 
     try {
 
+        // Identify the signed-in member so only owners see delete controls.
+        const { data: { user: viewer }, error: viewerError } =
+            await supabaseClient.auth.getUser();
+
+        if (viewerError) throw viewerError;
+
         // Retrieve posts the current viewer is allowed to see.
         const { data: posts, error } = await supabaseClient
             .from("look_posts")
@@ -1926,6 +1932,61 @@ async function displayLookGallery() {
             caption.textContent = post.caption || "Check out my look!";
 
             card.appendChild(caption);
+
+            // Owners can remove only their own look.
+            if (viewer && post.user_id === viewer.id) {
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "look-delete-button";
+                deleteButton.textContent = "DELETE MY LOOK";
+
+                deleteButton.addEventListener("click", async function() {
+                    const confirmed = window.confirm(
+                        "Delete this look and its photo? This cannot be undone."
+                    );
+
+                    if (!confirmed) return;
+
+                    deleteButton.disabled = true;
+                    deleteButton.textContent = "DELETING...";
+
+                    try {
+                        const { error: deletePostError } = await supabaseClient
+                            .from("look_posts")
+                            .delete()
+                            .eq("id", post.id)
+                            .eq("user_id", viewer.id);
+
+                        if (deletePostError) throw deletePostError;
+
+                        // Remove the private image after its post is deleted.
+                        const { error: removeImageError } = await supabaseClient
+                            .storage
+                            .from("look-posts")
+                            .remove([post.image_path]);
+
+                        if (removeImageError) {
+                            console.warn(
+                                "Look was deleted, but its stored image needs cleanup:",
+                                removeImageError
+                            );
+                            alert("Your look was removed from Community Looks. The photo file may need storage cleanup.");
+                        } else {
+                            alert("Your look and photo have been deleted.");
+                        }
+
+                        await displayLookGallery();
+
+                    } catch (deleteError) {
+                        console.error("Could not delete look:", deleteError);
+                        alert("We couldn't delete that look: " + deleteError.message);
+                        deleteButton.disabled = false;
+                        deleteButton.textContent = "DELETE MY LOOK";
+                    }
+                });
+
+                card.appendChild(deleteButton);
+            }
 
             container.appendChild(card);
         }
