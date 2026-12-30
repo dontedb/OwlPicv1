@@ -311,7 +311,22 @@
                 <option value="public">Everyone</option>
                 <option value="followers">Followers Only</option>
                 <option value="only_me">Only Me</option>
+                <option value="one_person">Send to One Person</option>
             </select>
+
+            <div id="look-recipient-area" hidden>
+                <label for="look-recipient-username">OWL PIC Username</label>
+                <input
+                    type="text"
+                    id="look-recipient-username"
+                    placeholder="Enter their OWL PIC username"
+                    maxlength="40"
+                    autocomplete="off"
+                >
+                <p class="look-private-note">
+                    Private sharing is being finalized. Your look will not be sent until recipient permissions are securely enabled.
+                </p>
+            </div>
 
             <button type="submit">
                 SHARE MY LOOK
