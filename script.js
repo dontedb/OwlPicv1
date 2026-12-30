@@ -1699,6 +1699,22 @@ displayMyCloset();
 // OWL PIC - SHOW OFF YOUR LOOK UPLOAD
 // =====================================
 
+// Show the username field only when one-person sharing is selected.
+const lookVisibilitySelect = document.getElementById("look-visibility");
+const lookRecipientArea = document.getElementById("look-recipient-area");
+const lookRecipientUsername = document.getElementById("look-recipient-username");
+
+if (lookVisibilitySelect && lookRecipientArea) {
+    lookVisibilitySelect.addEventListener("change", function() {
+        const sendToOnePerson = this.value === "one_person";
+        lookRecipientArea.hidden = !sendToOnePerson;
+
+        if (lookRecipientUsername) {
+            lookRecipientUsername.required = sendToOnePerson;
+        }
+    });
+}
+
 document.getElementById("look-upload-form")
     ?.addEventListener("submit", async function(event) {
 
@@ -1723,6 +1739,13 @@ document.getElementById("look-upload-form")
         const file = document.getElementById("look-photo").files[0];
         const caption = document.getElementById("look-caption").value.trim();
         const visibility = document.getElementById("look-visibility").value;
+
+        // Do not publish a one-person look until recipient lookup,
+        // database permissions, and private image access are enabled.
+        if (visibility === "one_person") {
+            alert("Send to One Person is being set up securely. Please choose Everyone, Followers Only, or Only Me for now.");
+            return;
+        }
 
         if (!file) {
             alert("Please choose an outfit photo.");
