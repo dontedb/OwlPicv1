@@ -525,6 +525,40 @@ function displayMusic() {
         card.appendChild(title);
         card.appendChild(artist);
         card.appendChild(genreLabel);
+
+        const goGoCategories = [
+            "New Go-Go Bands",
+            "Old School Go-Go Bands",
+            "Independent DMV Artists"
+        ];
+        const isGoGoSong = goGoCategories.some(category =>
+            category.toLowerCase() === genre.trim().toLowerCase()
+        );
+
+        if (isGoGoSong) {
+            const goGoTag = document.createElement("span");
+            goGoTag.className = "gogo-discovery-tag";
+            goGoTag.textContent = "🥁 GO-GO";
+            card.appendChild(goGoTag);
+
+            const goGoLink = document.createElement("a");
+            goGoLink.className = "gogo-discovery-link";
+            goGoLink.href = "#gogo";
+            goGoLink.textContent = "Explore this Go-Go category";
+            goGoLink.addEventListener("click", () => {
+                const matchingTab = document.querySelector(
+                    '.gogo-category-btn[data-gogo-category="' + genre + '"]'
+                );
+                if (matchingTab) {
+                    document.querySelectorAll(".gogo-category-btn").forEach(tab => {
+                        tab.classList.toggle("active", tab === matchingTab);
+                    });
+                    displayGoGoMusic(genre);
+                }
+            });
+            card.appendChild(goGoLink);
+        }
+
         card.appendChild(voteCount);
         card.appendChild(button);
 
