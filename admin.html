@@ -1326,7 +1326,44 @@ async function loadUniversalCampaigns() {
             "Unable to load campaigns: " + error.message;
     }
 }
+// ==========================================
+// OWL PIC - UPDATE CAMPAIGN STATUS
+// ==========================================
 
+async function updateUniversalCampaignStatus(campaignId, newStatus) {
+
+    if (currentAdminRole !== "owner") {
+        alert("Only the owner can manage advertising campaigns.");
+        return;
+    }
+
+    const allowedStatuses = ["approved", "paused"];
+
+    if (!allowedStatuses.includes(newStatus)) {
+        alert("Invalid campaign status.");
+        return;
+    }
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("advertising_campaigns")
+            .update({ status: newStatus })
+            .eq("id", campaignId);
+
+        if (error) throw error;
+
+        alert("Campaign status updated to " + newStatus.toUpperCase());
+
+        await loadUniversalCampaigns();
+
+    } catch (error) {
+
+        console.error("CAMPAIGN STATUS ERROR:", error);
+
+        alert("Unable to update campaign: " + error.message);
+    }
+}
        async function checkAdminAccess() {
 
     const message = document.getElementById("access-message");
