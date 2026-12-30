@@ -1374,7 +1374,7 @@ async function updateUniversalCampaignStatus(campaignId, newStatus) {
         return;
     }
 
-    const allowedStatuses = ["approved", "paused"];
+    const allowedStatuses = ["approved", "paused", "rejected"];
 
     if (!allowedStatuses.includes(newStatus)) {
         alert("Invalid campaign status.");
