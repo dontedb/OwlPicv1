@@ -1531,7 +1531,6 @@ document.getElementById("closet-upload-form")
             return;
         }
 
-        const form = event.currentTarget;
         const button = form.querySelector('button[type="submit"]');
 
         button.disabled = true;
@@ -1704,6 +1703,9 @@ document.getElementById("look-upload-form")
     ?.addEventListener("submit", async function(event) {
 
         event.preventDefault();
+
+        // Keep the form reference before awaiting authentication.
+        const form = event.currentTarget;
 
         // Require the member to sign in.
         const loggedIn = await checkUserLogin();
