@@ -454,6 +454,7 @@ async function loadMusicFromSupabase() {
         });
 
         displayMusic();
+        displayGoGoMusic(currentGoGoCategory);
 
     } catch (error) {
         console.error("Music loading error:", error);
@@ -540,6 +541,95 @@ function displayMusic() {
     });
 }
 
+
+// =====================================
+// OWL PIC - DEDICATED GO-GO MUSIC
+// =====================================
+
+let currentGoGoCategory = "New Go-Go Bands";
+
+function displayGoGoMusic(category = currentGoGoCategory) {
+    const container = document.getElementById("gogo-music-list");
+    if (!container) return;
+
+    currentGoGoCategory = category;
+    container.innerHTML = "";
+
+    const songs = approvedMusicSongs.filter(song =>
+        (song.genre || "").trim().toLowerCase() === category.toLowerCase()
+    );
+
+    if (songs.length === 0) {
+        container.textContent =
+            "No approved music in this category yet. Artists can submit music through OWL PIC Music Zone.";
+        return;
+    }
+
+    songs.forEach(song => {
+        const genre = song.genre || "Go-Go";
+        const count = musicVoteCounts[song.id] || 0;
+        const alreadyVoted = selectedMusicVotes[genre] === song.id;
+
+        const card = document.createElement("div");
+        card.className = "music-card";
+
+        if (song.artwork_url) {
+            const artwork = document.createElement("img");
+            artwork.src = song.artwork_url;
+            artwork.alt = song.title + " artwork";
+            artwork.loading = "lazy";
+            artwork.style.width = "100%";
+            artwork.style.maxWidth = "160px";
+            artwork.style.borderRadius = "10px";
+            card.appendChild(artwork);
+        } else {
+            const note = document.createElement("div");
+            note.className = "music-note";
+            note.textContent = "🥁";
+            card.appendChild(note);
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = song.title;
+        const artist = document.createElement("p");
+        artist.textContent = song.artist;
+        const voteCount = document.createElement("div");
+        voteCount.className = "vote-count";
+        voteCount.textContent = "❤️ " + count + " votes";
+
+        const button = document.createElement("button");
+        button.className = "vote-button";
+        button.textContent = alreadyVoted ? "✓ Liked" : "❤️ Vote";
+        button.addEventListener("click", () => voteForSong(song.id));
+
+        card.appendChild(title);
+        card.appendChild(artist);
+        card.appendChild(voteCount);
+        card.appendChild(button);
+
+        if (song.external_url) {
+            const link = document.createElement("a");
+            link.href = song.external_url;
+            link.textContent = "Listen on " + (song.provider || "music service");
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            card.appendChild(link);
+        }
+
+        container.appendChild(card);
+    });
+}
+
+function initializeGoGoMusicTabs() {
+    document.querySelectorAll(".gogo-category-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll(".gogo-category-btn").forEach(tab => {
+                tab.classList.toggle("active", tab === button);
+            });
+            displayGoGoMusic(button.dataset.gogoCategory);
+        });
+    });
+}
 
 // MUSIC VOTING - ONE ACTIVE VOTE PER GENRE
 
@@ -886,6 +976,7 @@ async function loadPicAPlayPlays(sportKey, positionId) {
 loadPicAPlaySports();
 
 // LOAD MUSIC FROM SUPABASE
+initializeGoGoMusicTabs();
 loadMusicFromSupabase();
  // OWL PIC - APPLE MUSIC CATALOG SEARCH
 // Search clean music only. OWL PIC does not host or play songs.
