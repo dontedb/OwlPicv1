@@ -101,6 +101,27 @@
             box-shadow: 0 0 8px rgba(197, 138, 255, 0.4);
         }
 
+        input[type="checkbox"] {
+            width: auto;
+            accent-color: #a33be0;
+            margin-right: 8px;
+        }
+
+        .legal-consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            line-height: 1.5;
+            color: #ddd;
+            margin-top: 8px;
+        }
+
+        .legal-consent a {
+            display: inline;
+            margin: 0;
+            color: #d5a5ff;
+        }
+
         button {
             padding: 14px;
             margin-top: 12px;
@@ -213,6 +234,17 @@
                 <label for="signup-password">Create Password</label>
                 <input type="password" id="signup-password"
                        placeholder="Create a password" required>
+
+                <label class="legal-consent" for="legal-acceptance">
+                    <input type="checkbox" id="legal-acceptance" required>
+                    <span>I agree to DrivenbyX's
+                        <a href="legal.html#terms" target="_blank" rel="noopener">Terms</a>,
+                        <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>,
+                        <a href="legal.html#community" target="_blank" rel="noopener">Community Guidelines</a>,
+                        <a href="legal.html#content" target="_blank" rel="noopener">User Content Agreement</a>,
+                        and <a href="legal.html#copyright" target="_blank" rel="noopener">Copyright Policy</a>.
+                    </span>
+                </label>
 
                 <button type="submit">CREATE ACCOUNT</button>
             </form>
