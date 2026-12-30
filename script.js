@@ -1699,6 +1699,128 @@ displayMyCloset();
 // OWL PIC - SHOW OFF YOUR LOOK UPLOAD
 // =====================================
 
+// OWL PIC free photo filters and pre-submit preview.
+const lookPhotoInput = document.getElementById("look-photo");
+const lookPhotoPreviewArea = document.getElementById("look-photo-preview-area");
+const lookPhotoPreview = document.getElementById("look-photo-preview");
+const lookPhotoFilter = document.getElementById("look-photo-filter");
+const removeLookPhotoButton = document.getElementById("remove-look-photo");
+let lookPhotoPreviewUrl = null;
+
+const lookPhotoFilterValues = {
+    original: "none",
+    vintage: "sepia(35%) contrast(105%) saturate(90%)",
+    grayscale: "grayscale(100%) contrast(110%)",
+    warm: "sepia(18%) saturate(125%) brightness(105%)",
+    cool: "hue-rotate(12deg) saturate(110%)",
+    bright: "brightness(115%) contrast(105%)"
+};
+
+function updateLookPhotoPreview() {
+    if (!lookPhotoPreview || !lookPhotoFilter) return;
+    const selectedFilter = lookPhotoFilterValues[lookPhotoFilter.value] || "none";
+    lookPhotoPreview.style.filter = selectedFilter;
+}
+
+if (lookPhotoInput && lookPhotoPreviewArea && lookPhotoPreview) {
+    lookPhotoInput.addEventListener("change", function() {
+        const selectedFile = this.files && this.files[0];
+
+        if (lookPhotoPreviewUrl) {
+            URL.revokeObjectURL(lookPhotoPreviewUrl);
+            lookPhotoPreviewUrl = null;
+        }
+
+        if (!selectedFile) {
+            lookPhotoPreviewArea.hidden = true;
+            lookPhotoPreview.removeAttribute("src");
+            return;
+        }
+
+        if (!selectedFile.type.startsWith("image/")) {
+            alert("Please select an image file.");
+            this.value = "";
+            lookPhotoPreviewArea.hidden = true;
+            return;
+        }
+
+        if (selectedFile.size > 5 * 1024 * 1024) {
+            alert("Your photo must be 5 MB or smaller.");
+            this.value = "";
+            lookPhotoPreviewArea.hidden = true;
+            return;
+        }
+
+        lookPhotoPreviewUrl = URL.createObjectURL(selectedFile);
+        lookPhotoPreview.src = lookPhotoPreviewUrl;
+        lookPhotoPreviewArea.hidden = false;
+        if (lookPhotoFilter) lookPhotoFilter.value = "original";
+        updateLookPhotoPreview();
+    });
+}
+
+if (lookPhotoFilter) {
+    lookPhotoFilter.addEventListener("change", updateLookPhotoPreview);
+}
+
+if (removeLookPhotoButton && lookPhotoInput) {
+    removeLookPhotoButton.addEventListener("click", function() {
+        lookPhotoInput.value = "";
+        if (lookPhotoPreviewUrl) {
+            URL.revokeObjectURL(lookPhotoPreviewUrl);
+            lookPhotoPreviewUrl = null;
+        }
+        if (lookPhotoPreview) lookPhotoPreview.removeAttribute("src");
+        if (lookPhotoPreviewArea) lookPhotoPreviewArea.hidden = true;
+        if (lookPhotoFilter) lookPhotoFilter.value = "original";
+    });
+}
+
+async function createFilteredLookPhoto(file) {
+    const filterValue = lookPhotoFilterValues[lookPhotoFilter?.value] || "none";
+    if (filterValue === "none") return file;
+
+    const imageUrl = URL.createObjectURL(file);
+
+    try {
+        const image = new Image();
+        image.src = imageUrl;
+        await image.decode();
+
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Photo editing is not available in this browser.");
+
+        context.filter = filterValue;
+        context.drawImage(image, 0, 0);
+
+        const outputType = ["image/jpeg", "image/png", "image/webp"].includes(file.type)
+            ? file.type
+            : "image/jpeg";
+
+        const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob(result => {
+                if (result) resolve(result);
+                else reject(new Error("We couldn't apply that photo filter. Please try another picture."));
+            }, outputType, 0.92);
+        });
+
+        const extension = outputType === "image/png" ? "png" :
+            outputType === "image/webp" ? "webp" : "jpg";
+
+        return new File(
+            [blob],
+            file.name.replace(/\.[^.]+$/, "") + "-owlpic-filter." + extension,
+            { type: outputType, lastModified: Date.now() }
+        );
+    } finally {
+        URL.revokeObjectURL(imageUrl);
+    }
+}
+
 // Show the username field only when one-person sharing is selected.
 const lookVisibilitySelect = document.getElementById("look-visibility");
 const lookRecipientArea = document.getElementById("look-recipient-area");
@@ -1736,7 +1858,7 @@ document.getElementById("look-upload-form")
             return;
         }
 
-        const file = document.getElementById("look-photo").files[0];
+        let file = document.getElementById("look-photo").files[0];
         const caption = document.getElementById("look-caption").value.trim();
         const visibility = document.getElementById("look-visibility").value;
 
@@ -1792,6 +1914,13 @@ document.getElementById("look-upload-form")
             return;
         }
 
+        try {
+            file = await createFilteredLookPhoto(file);
+        } catch (filterError) {
+            console.error("Photo filter error:", filterError);
+            alert(filterError.message || "We couldn't prepare your filtered photo.");
+            return;
+        }
 
         const button = form.querySelector('button[type="submit"]');
 
@@ -1842,6 +1971,14 @@ document.getElementById("look-upload-form")
 
             form.reset();
 
+            if (lookPhotoPreviewUrl) {
+                URL.revokeObjectURL(lookPhotoPreviewUrl);
+                lookPhotoPreviewUrl = null;
+            }
+            if (lookPhotoPreview) lookPhotoPreview.removeAttribute("src");
+            if (lookPhotoPreviewArea) lookPhotoPreviewArea.hidden = true;
+            if (lookPhotoFilter) lookPhotoFilter.value = "original";
+
             if (lookRecipientArea) lookRecipientArea.hidden = true;
             if (lookRecipientUsername) lookRecipientUsername.required = false;
 
@@ -1881,14 +2018,7 @@ async function displayLookGallery() {
     container.innerHTML = "Loading community looks...";
 
     try {
-
-        // Identify the signed-in member so only owners see delete controls.
-        const { data: { user: viewer }, error: viewerError } =
-            await supabaseClient.auth.getUser();
-
-        if (viewerError) throw viewerError;
-
-        // Retrieve posts the current viewer is allowed to see.
+        // Supabase row-level security controls which looks this viewer can see.
         const { data: posts, error } = await supabaseClient
             .from("look_posts")
             .select("id, user_id, caption, image_path, visibility, created_at")
@@ -1904,89 +2034,26 @@ async function displayLookGallery() {
             return;
         }
 
-        // Display each permitted outfit photo.
         for (const post of posts) {
-
             const { data: imageData, error: imageError } =
                 await supabaseClient.storage
                     .from("look-posts")
                     .createSignedUrl(post.image_path, 3600);
 
+            if (imageError || !imageData?.signedUrl) continue;
+
             const card = document.createElement("div");
             card.className = "look-card";
 
-            if (!imageError && imageData?.signedUrl) {
-
-                const image = document.createElement("img");
-                image.src = imageData.signedUrl;
-                image.alt = "OWL PIC community outfit";
-                image.loading = "lazy";
-
-                card.appendChild(image);
-
-            } else {
-                continue;
-            }
+            const image = document.createElement("img");
+            image.src = imageData.signedUrl;
+            image.alt = "OWL PIC community outfit";
+            image.loading = "lazy";
+            card.appendChild(image);
 
             const caption = document.createElement("p");
             caption.textContent = post.caption || "Check out my look!";
-
             card.appendChild(caption);
-
-            // Owners can remove only their own look.
-            if (viewer && post.user_id === viewer.id) {
-                const deleteButton = document.createElement("button");
-                deleteButton.type = "button";
-                deleteButton.className = "look-delete-button";
-                deleteButton.textContent = "DELETE MY LOOK";
-
-                deleteButton.addEventListener("click", async function() {
-                    const confirmed = window.confirm(
-                        "Delete this look and its photo? This cannot be undone."
-                    );
-
-                    if (!confirmed) return;
-
-                    deleteButton.disabled = true;
-                    deleteButton.textContent = "DELETING...";
-
-                    try {
-                        const { error: deletePostError } = await supabaseClient
-                            .from("look_posts")
-                            .delete()
-                            .eq("id", post.id)
-                            .eq("user_id", viewer.id);
-
-                        if (deletePostError) throw deletePostError;
-
-                        // Remove the private image after its post is deleted.
-                        const { error: removeImageError } = await supabaseClient
-                            .storage
-                            .from("look-posts")
-                            .remove([post.image_path]);
-
-                        if (removeImageError) {
-                            console.warn(
-                                "Look was deleted, but its stored image needs cleanup:",
-                                removeImageError
-                            );
-                            alert("Your look was removed from Community Looks. The photo file may need storage cleanup.");
-                        } else {
-                            alert("Your look and photo have been deleted.");
-                        }
-
-                        await displayLookGallery();
-
-                    } catch (deleteError) {
-                        console.error("Could not delete look:", deleteError);
-                        alert("We couldn't delete that look: " + deleteError.message);
-                        deleteButton.disabled = false;
-                        deleteButton.textContent = "DELETE MY LOOK";
-                    }
-                });
-
-                card.appendChild(deleteButton);
-            }
 
             container.appendChild(card);
         }
@@ -1997,12 +2064,9 @@ async function displayLookGallery() {
         }
 
     } catch (error) {
-
         console.error("Community gallery error:", error);
-
         container.textContent =
             "Unable to load community looks. Please try again.";
-
     }
 }
 
