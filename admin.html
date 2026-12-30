@@ -729,12 +729,22 @@ async function loadMusicModerationLists() {
                     card.appendChild(artwork);
                 }
 
-                // Display the external music link.
-                if (song.external_url) {
+                // Only allow secure HTTPS links from music submissions.
+                let safeSongUrl = null;
+                try {
+                    const parsedSongUrl = new URL(song.external_url);
+                    if (parsedSongUrl.protocol === "https:") {
+                        safeSongUrl = parsedSongUrl.href;
+                    }
+                } catch {
+                    safeSongUrl = null;
+                }
+
+                if (safeSongUrl) {
 
                     const link = document.createElement("a");
 
-                    link.href = song.external_url;
+                    link.href = safeSongUrl;
                     link.target = "_blank";
                     link.rel = "noopener noreferrer";
                     link.textContent = "Open Song";
