@@ -2351,28 +2351,10 @@ footer .hashtag {
     text-shadow: 0 0 12px #a72bff;
 }
 
-.gogo-section {
-    width: 94%;
-    max-width: 1500px;
-    margin: 50px auto;
-    padding: 24px;
-    background:
-        radial-gradient(ellipse at top right, #35104f 0%, transparent 48%),
-        linear-gradient(145deg, #17101f, #08070c);
-    border: 1px solid #9635d5;
-    border-radius: 20px;
-    box-shadow: 0 0 25px rgba(155, 77, 255, 0.16);
-}
-
+/* Go-Go reuses the Music Zone section shell and heading styles.
+   This keeps the two music experiences visually consistent. */
 .gogo-section .section-heading {
     text-align: center;
-}
-
-.gogo-section .section-heading h2 {
-    color: #d15aff;
-    font-size: clamp(26px, 4vw, 36px);
-    letter-spacing: 3px;
-    text-shadow: 0 0 15px #a72bff;
 }
 
 .gogo-category-buttons {
@@ -2404,7 +2386,7 @@ footer .hashtag {
 
 @media (max-width: 650px) {
     .gogo-section {
-        padding: 18px 12px;
+        padding: 18px;
     }
 
     .gogo-category-buttons {
