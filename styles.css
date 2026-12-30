@@ -2397,3 +2397,81 @@ footer .hashtag {
         width: 100%;
     }
 }
+
+
+/* OWL PIC - RESPONSIVE COMMUNITY LOOK PHOTOS */
+.look-gallery {
+    width: 100%;
+    max-width: 1200px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    align-items: start;
+}
+
+.look-card {
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+    padding: 12px;
+    background: linear-gradient(145deg, #21152e, #0c0911);
+    border: 1px solid #7130a8;
+    border-radius: 14px;
+    box-shadow: 0 0 14px rgba(155, 77, 255, 0.12);
+}
+
+.look-card img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 75vh;
+    object-fit: contain;
+    object-position: center;
+    margin: 0 auto 12px;
+    border-radius: 9px;
+    background: #08070c;
+}
+
+.look-card p {
+    color: #e8d8ff;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+#look-recipient-area[hidden] {
+    display: none !important;
+}
+
+#look-recipient-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #7130a8;
+    border-radius: 10px;
+    background: #100b18;
+}
+
+#look-recipient-area input {
+    width: 100%;
+    min-width: 0;
+}
+
+.look-private-note {
+    color: #c8b5d8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .look-gallery {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .look-card {
+        padding: 9px;
+    }
+
+    .look-card img {
+        max-height: 70vh;
+    }
+}
