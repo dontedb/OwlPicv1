@@ -1017,7 +1017,11 @@ loadPicAPlaySports();
 
 async function loadGoGoSponsoredAds() {
     const container = document.getElementById("gogo-sponsored-content");
-    if (!container) return;
+    const sponsoredArea = document.querySelector(".gogo-sponsored-area");
+    if (!container || !sponsoredArea) return;
+
+    sponsoredArea.hidden = true;
+    container.textContent = "";
 
     try {
         const { data: placements, error: placementError } =
@@ -1031,10 +1035,7 @@ async function loadGoGoSponsoredAds() {
 
         const adIds = [...new Set((placements || []).map(item => item.ad_id).filter(Boolean))];
 
-        if (adIds.length === 0) {
-            container.textContent = "Go-Go advertising opportunities available.";
-            return;
-        }
+        if (adIds.length === 0) return;
 
         const { data: ads, error: adsError } =
             await supabaseClient
@@ -1045,10 +1046,7 @@ async function loadGoGoSponsoredAds() {
         if (adsError) throw adsError;
 
         const campaignIds = [...new Set((ads || []).map(ad => ad.campaign_id).filter(Boolean))];
-        if (campaignIds.length === 0) {
-            container.textContent = "Go-Go advertising opportunities available.";
-            return;
-        }
+        if (campaignIds.length === 0) return;
 
         const { data: campaigns, error: campaignsError } =
             await supabaseClient
@@ -1073,10 +1071,7 @@ async function loadGoGoSponsoredAds() {
 
         container.innerHTML = "";
 
-        if (activeAds.length === 0) {
-            container.textContent = "Go-Go advertising opportunities available.";
-            return;
-        }
+        if (activeAds.length === 0) return;
 
         activeAds.forEach(ad => {
             let creativeUrl;
@@ -1132,12 +1127,13 @@ async function loadGoGoSponsoredAds() {
             container.appendChild(card);
         });
 
-        if (!container.children.length) {
-            container.textContent = "Go-Go advertising opportunities available.";
+        if (container.children.length > 0) {
+            sponsoredArea.hidden = false;
         }
     } catch (error) {
         console.error("Go-Go advertising could not be loaded:", error);
-        container.textContent = "Sponsored promotions are temporarily unavailable.";
+        container.textContent = "";
+        sponsoredArea.hidden = true;
     }
 }
 
@@ -1607,10 +1603,27 @@ document.getElementById("signin-form")?.addEventListener("submit", async functio
     new URLSearchParams(window.location.search)
     .get("returnTo");
 
-window.location.href =
-    returnTo && !returnTo.startsWith("http")
-        ? returnTo
-        : "index.html";
+let safeDestination = "index.html";
+
+if (returnTo) {
+    try {
+        const parsedDestination = new URL(returnTo, window.location.origin);
+
+        if (
+            parsedDestination.origin === window.location.origin &&
+            ["http:", "https:"].includes(parsedDestination.protocol)
+        ) {
+            safeDestination =
+                parsedDestination.pathname +
+                parsedDestination.search +
+                parsedDestination.hash;
+        }
+    } catch {
+        // Ignore invalid or unsafe return destinations.
+    }
+}
+
+window.location.assign(safeDestination);
     }
 });
 
@@ -1661,6 +1674,8 @@ document.getElementById("closet-upload-form")
 
         event.preventDefault();
 
+        const form = event.currentTarget;
+
         const loggedIn = await checkUserLogin();
 
         if (!loggedIn) return;
@@ -1687,8 +1702,8 @@ document.getElementById("closet-upload-form")
             return;
         }
 
-        if (!file.type.startsWith("image/")) {
-            alert("Please select an image file.");
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            alert("Please select a JPG, PNG, or WEBP image.");
             return;
         }
 
@@ -2070,8 +2085,8 @@ document.getElementById("look-upload-form")
             return;
         }
 
-        if (!file.type.startsWith("image/")) {
-            alert("Please select an image file.");
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            alert("Please select a JPG, PNG, or WEBP image.");
             return;
         }
 
