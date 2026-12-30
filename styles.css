@@ -319,6 +319,33 @@ nav a:hover {
     box-shadow: 0 0 18px rgba(209, 90, 255, 0.45);
 }
 
+.gogo-discovery-tag {
+    display: inline-block;
+    align-self: flex-start;
+    margin: 8px 0;
+    padding: 5px 10px;
+    border: 1px solid #9635d5;
+    border-radius: 999px;
+    color: #f3d8ff;
+    background: rgba(113, 48, 168, 0.22);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.gogo-discovery-link {
+    display: inline-block;
+    margin: 4px 0 10px;
+    color: #dca4ff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.gogo-discovery-link:hover {
+    color: #ffffff;
+}
+
 .music-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
