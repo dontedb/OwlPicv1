@@ -1306,7 +1306,32 @@ if (campaign.status !== "paused") {
 
     actionContainer.appendChild(pauseButton);
 }
+if (
+    campaign.status !== "rejected" &&
+    campaign.status !== "completed"
+) {
 
+    const rejectButton = document.createElement("button");
+
+    rejectButton.textContent = "Reject Campaign";
+    rejectButton.className = "admin-button";
+
+    rejectButton.onclick = () => {
+
+        const confirmed = confirm(
+            "Are you sure you want to reject this campaign?"
+        );
+
+        if (confirmed) {
+            updateUniversalCampaignStatus(
+                campaign.id,
+                "rejected"
+            );
+        }
+    };
+
+    actionContainer.appendChild(rejectButton);
+}
             const campaignSections = placements
                 .filter(item => item.campaign_id === campaign.id)
                 .map(item => item.section_key);
