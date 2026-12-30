@@ -2477,24 +2477,67 @@ footer .hashtag {
 }
 
 
-/* Owner-only control for removing a Community Look. */
-.look-delete-button {
+/* OWL PIC - PRE-SUBMISSION PHOTO PREVIEW AND FREE FILTERS */
+.look-photo-preview-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0 22px;
+    padding: 16px;
+    background: #100b18;
+    border: 1px solid #7130a8;
+    border-radius: 12px;
+    box-shadow: 0 0 16px rgba(155, 77, 255, 0.14);
+}
+
+.look-photo-preview-area[hidden] {
+    display: none !important;
+}
+
+.look-preview-heading {
+    margin: 0;
+    color: #d15aff;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-align: center;
+}
+
+.look-photo-preview {
     display: block;
     width: 100%;
-    max-width: 220px;
-    margin: 12px auto 4px;
+    max-width: 520px;
+    max-height: 65vh;
+    height: auto;
+    object-fit: contain;
+    object-position: center;
+    margin: 0 auto;
+    border-radius: 9px;
+    background: #08070c;
+}
+
+#look-photo-filter {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    color: #fff;
+    background: #08070c;
+    border: 1px solid #7130a8;
+    border-radius: 8px;
+}
+
+.look-remove-photo-button {
+    width: 100%;
+    min-height: 44px;
     padding: 10px 14px;
+    color: #f1d9ff;
+    background: #24152f;
     border: 1px solid #9635d5;
     border-radius: 8px;
-    background: #160d20;
-    color: #f0d7ff;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
 }
-.look-delete-button:hover {
+
+.look-remove-photo-button:hover {
     background: #321044;
-}
-.look-delete-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+    box-shadow: 0 0 12px rgba(209, 90, 255, 0.25);
 }
