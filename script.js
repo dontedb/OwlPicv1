@@ -902,6 +902,15 @@ await loadPicAPlayPlays(
     selectedPicAPositionId
 );
 
+                // After the plays load, bring the play choices into view.
+                const playList = document.getElementById("pic-a-play-list");
+                if (playList) {
+                    playList.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }
+
                 console.log("PIC A PLAY selection:", {
                     sport: selectedPicASportKey,
                     position: selectedPicAPosition,
