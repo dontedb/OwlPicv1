@@ -2467,6 +2467,181 @@ function displayTrendingProducts(categoryId = currentTrendingCategory) {
     `;
 }
 
+// DISPLAY REAL MUSIC RANKINGS IN TRENDING NOW
+function displayTrendingMusic() {
+    const container = document.getElementById("trending-products");
+    if (!container) return;
+
+    const rankedSongs = [...approvedMusicSongs].sort((a, b) =>
+        (musicVoteCounts[b.id] || 0) - (musicVoteCounts[a.id] || 0)
+    );
+
+    container.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.className = "trending-category-title";
+    heading.textContent = "MOST-LIKED MUSIC";
+    container.appendChild(heading);
+
+    if (rankedSongs.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No approved songs available yet.";
+        container.appendChild(empty);
+        return;
+    }
+
+    const list = document.createElement("div");
+    list.className = "trending-product-row";
+
+    rankedSongs.slice(0, 10).forEach((song, index) => {
+        const card = document.createElement("div");
+        card.className = "trending-product-card";
+
+        if (song.artwork_url) {
+            const artwork = document.createElement("img");
+            artwork.src = song.artwork_url;
+            artwork.alt = song.title + " artwork";
+            artwork.className = "trending-product-image";
+            card.appendChild(artwork);
+        } else {
+            const artwork = document.createElement("div");
+            artwork.className = "trending-product-image";
+            artwork.textContent = "🎵";
+            card.appendChild(artwork);
+        }
+
+        const title = document.createElement("h4");
+        title.textContent = song.title || "Untitled song";
+        const artist = document.createElement("p");
+        artist.textContent = song.artist || "Unknown artist";
+        const genre = document.createElement("p");
+        genre.textContent = song.genre || "Other";
+        const count = document.createElement("p");
+        count.textContent = "❤️ " + (musicVoteCounts[song.id] || 0) + " votes";
+
+        card.appendChild(title);
+        card.appendChild(artist);
+        card.appendChild(genre);
+        card.appendChild(count);
+
+        if (index === 0) {
+            const rank = document.createElement("span");
+            rank.className = "trending-rank";
+            rank.textContent = "#1 MOST LIKED";
+            card.appendChild(rank);
+        }
+
+        const safeUrl = getSafeExternalUrl(song.external_url);
+        if (safeUrl) {
+            const link = document.createElement("a");
+            link.href = safeUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Listen";
+            card.appendChild(link);
+        }
+
+        list.appendChild(card);
+    });
+
+    container.appendChild(list);
+}
+
+// DISPLAY REAL PIC A PLAY RANKINGS IN TRENDING NOW
+async function displayTrendingSports() {
+    const container = document.getElementById("trending-products");
+    if (!container) return;
+
+    container.innerHTML = "<p>Loading most-liked plays...</p>";
+
+    try {
+        const { data: plays, error: playsError } = await supabaseClient
+            .from("sports_plays")
+            .select("id,sport_key,play_name,description,video_url")
+            .eq("status", "approved");
+
+        if (playsError) throw playsError;
+
+        const { data: playVotes, error: votesError } = await supabaseClient
+            .from("sports_play_votes")
+            .select("play_id,sport_key");
+
+        if (votesError) throw votesError;
+
+        const voteCounts = {};
+        (playVotes || []).forEach(vote => {
+            if (!vote.play_id) return;
+            voteCounts[vote.play_id] = (voteCounts[vote.play_id] || 0) + 1;
+        });
+
+        const rankedPlays = (plays || []).sort((a, b) =>
+            (voteCounts[b.id] || 0) - (voteCounts[a.id] || 0)
+        );
+
+        container.innerHTML = "";
+
+        const heading = document.createElement("h3");
+        heading.className = "trending-category-title";
+        heading.textContent = "MOST-LIKED SPORTS PLAYS";
+        container.appendChild(heading);
+
+        if (rankedPlays.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = "No approved plays available yet.";
+            container.appendChild(empty);
+            return;
+        }
+
+        const list = document.createElement("div");
+        list.className = "trending-product-row";
+
+        rankedPlays.slice(0, 10).forEach((play, index) => {
+            const card = document.createElement("div");
+            card.className = "trending-product-card";
+
+            const title = document.createElement("h4");
+            title.textContent = play.play_name || "Untitled play";
+            const sport = document.createElement("p");
+            sport.textContent = (play.sport_key || "Sports").toUpperCase();
+            const count = document.createElement("p");
+            count.textContent = "❤️ " + (voteCounts[play.id] || 0) + " votes";
+
+            card.appendChild(title);
+            card.appendChild(sport);
+            if (play.description) {
+                const description = document.createElement("p");
+                description.textContent = play.description;
+                card.appendChild(description);
+            }
+            card.appendChild(count);
+
+            if (index === 0) {
+                const rank = document.createElement("span");
+                rank.className = "trending-rank";
+                rank.textContent = "#1 MOST LIKED";
+                card.appendChild(rank);
+            }
+
+            const safeUrl = getSafeExternalUrl(play.video_url);
+            if (safeUrl) {
+                const link = document.createElement("a");
+                link.href = safeUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Watch Play";
+                card.appendChild(link);
+            }
+
+            list.appendChild(card);
+        });
+
+        container.appendChild(list);
+    } catch (error) {
+        console.error("Trending sports rankings error:", error);
+        container.innerHTML = "<h3 class='trending-category-title'>SPORTS TRENDING</h3><p>Unable to load sports rankings right now. Please try again later.</p>";
+    }
+}
+
 // Make the category buttons clickable.
 
 function initializeTrendingCategories() {
@@ -2517,12 +2692,7 @@ function initializeTrendingCategories() {
 
                 clothingButtons.style.display = "none";
 
-                trendingContainer.innerHTML = `
-                    <h3 class="trending-category-title">
-                        MUSIC TRENDING
-                    </h3>
-                    <p>Music rankings will appear here.</p>
-                `;
+                displayTrendingMusic();
 
             }
 
@@ -2531,12 +2701,7 @@ function initializeTrendingCategories() {
 
                 clothingButtons.style.display = "none";
 
-                trendingContainer.innerHTML = `
-                    <h3 class="trending-category-title">
-                        SPORTS TRENDING
-                    </h3>
-                    <p>PIC A PLAY rankings will appear here.</p>
-                `;
+                displayTrendingSports();
 
             }
 
