@@ -932,15 +932,11 @@ async function loadPicAPlayPlays(sportKey, positionId) {
     const message = document.getElementById("pic-a-play-message");
 
     if (!container) return;
-
     container.innerHTML = "";
 
-    if (message) {
-        message.textContent = "Loading plays...";
-    }
+    if (message) message.textContent = "Loading plays...";
 
     try {
-        // STEP 1: Find plays connected to the selected position.
         const { data: positionLinks, error: positionError } =
             await supabaseClient
                 .from("sports_play_positions")
@@ -951,17 +947,13 @@ async function loadPicAPlayPlays(sportKey, positionId) {
         if (positionError) throw positionError;
 
         if (!positionLinks || positionLinks.length === 0) {
-            if (message) {
-                message.textContent =
-                    "No approved plays available for this position yet. Be the first to submit one!";
-            }
+            if (message) message.textContent =
+                "No approved plays available for this position yet. Be the first to submit one!";
             return;
         }
 
-        // STEP 2: Collect the matching play IDs.
-        const playIds = positionLinks.map(item => item.play_id);
+        const playIds = [...new Set(positionLinks.map(item => item.play_id))];
 
-        // STEP 3: Load approved plays for the selected sport.
         const { data: plays, error: playsError } =
             await supabaseClient
                 .from("sports_plays")
@@ -973,24 +965,36 @@ async function loadPicAPlayPlays(sportKey, positionId) {
         if (playsError) throw playsError;
 
         if (!plays || plays.length === 0) {
-            if (message) {
-                message.textContent =
-                    "No approved plays available for this position yet. Be the first to submit one!";
-            }
+            if (message) message.textContent =
+                "No approved plays available for this position yet. Be the first to submit one!";
             return;
         }
 
-        if (message) {
-            message.textContent = `${plays.length} plays available.`;
-        }
+        // Load active photos/videos for all plays in one request.
+        const { data: mediaRows, error: mediaError } =
+            await supabaseClient
+                .from("sports_play_media")
+                .select("id, play_id, media_type, media_url, thumbnail_url, alt_text, display_order")
+                .in("play_id", plays.map(play => play.id))
+                .eq("is_active", true)
+                .order("display_order", { ascending: true });
 
-        // STEP 4: Display approved plays.
+        if (mediaError) throw mediaError;
+
+        const mediaByPlay = new Map();
+        (mediaRows || []).forEach(item => {
+            if (!mediaByPlay.has(item.play_id)) mediaByPlay.set(item.play_id, []);
+            mediaByPlay.get(item.play_id).push(item);
+        });
+
+        if (message) message.textContent = `${plays.length} plays available.`;
+
         plays.forEach(play => {
             const card = document.createElement("div");
-            card.className = "pic-play-card";
+            card.className = "pic-play-card pic-a-play-card";
 
             const title = document.createElement("h3");
-            title.textContent = play.play_name;
+            title.textContent = play.play_name || "Sports Play";
             card.appendChild(title);
 
             if (play.description) {
@@ -999,14 +1003,69 @@ async function loadPicAPlayPlays(sportKey, positionId) {
                 card.appendChild(description);
             }
 
-            const safePlayUrl = getSafeExternalUrl(play.video_url);
-            if (safePlayUrl) {
-                const link = document.createElement("a");
-                link.href = safePlayUrl;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.textContent = "Watch Play";
-                card.appendChild(link);
+            const playMedia = mediaByPlay.get(play.id) || [];
+            playMedia.forEach(item => {
+                let mediaUrl = item.media_url || "";
+                if (mediaUrl && !/^https:\/\//i.test(mediaUrl)) {
+                    const { data: publicData } = supabaseClient.storage
+                        .from("sports-play-media")
+                        .getPublicUrl(mediaUrl);
+                    mediaUrl = publicData && publicData.publicUrl ? publicData.publicUrl : "";
+                }
+
+                const safeMediaUrl = getSafeExternalUrl(mediaUrl);
+                if (!safeMediaUrl) return;
+
+                const mediaBox = document.createElement("div");
+                mediaBox.className = "pic-play-media";
+
+                if (item.media_type === "image") {
+                    const image = document.createElement("img");
+                    image.src = safeMediaUrl;
+                    image.alt = item.alt_text || play.play_name || "OWL PIC sports play";
+                    image.loading = "lazy";
+                    mediaBox.appendChild(image);
+                } else if (item.media_type === "video" && /\.(mp4|webm|ogg)(\?|$)/i.test(safeMediaUrl)) {
+                    const video = document.createElement("video");
+                    video.src = safeMediaUrl;
+                    video.controls = true;
+                    video.preload = "metadata";
+                    video.playsInline = true;
+                    if (item.thumbnail_url) {
+                        let thumbnailUrl = item.thumbnail_url;
+                        if (!/^https:\/\//i.test(thumbnailUrl)) {
+                            const { data: thumbData } = supabaseClient.storage
+                                .from("sports-play-media")
+                                .getPublicUrl(thumbnailUrl);
+                            thumbnailUrl = thumbData && thumbData.publicUrl ? thumbData.publicUrl : "";
+                        }
+                        const safeThumbnail = getSafeExternalUrl(thumbnailUrl);
+                        if (safeThumbnail) video.poster = safeThumbnail;
+                    }
+                    mediaBox.appendChild(video);
+                } else {
+                    const link = document.createElement("a");
+                    link.href = safeMediaUrl;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.textContent = "Watch Play Video";
+                    mediaBox.appendChild(link);
+                }
+
+                card.appendChild(mediaBox);
+            });
+
+            // Keep the existing play video link as a fallback for older records.
+            if (playMedia.length === 0) {
+                const safePlayUrl = getSafeExternalUrl(play.video_url);
+                if (safePlayUrl) {
+                    const link = document.createElement("a");
+                    link.href = safePlayUrl;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.textContent = "Watch Play";
+                    card.appendChild(link);
+                }
             }
 
             container.appendChild(card);
@@ -1014,13 +1073,11 @@ async function loadPicAPlayPlays(sportKey, positionId) {
 
     } catch (error) {
         console.error("PIC A PLAY loading error:", error);
-
-        if (message) {
-            message.textContent =
-                "Unable to load plays. Please try again.";
-        }
+        if (message) message.textContent =
+            "Unable to load plays. Please try again.";
     }
 }
+
 // Load Pic a Play sports when the page starts.
 loadPicAPlaySports();
 
