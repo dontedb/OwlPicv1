@@ -2978,3 +2978,341 @@ if (logoutButton) {
 }
 
 // Save profile details and submit any selected photo.
+
+
+// =====================================
+// OWL PIC CHALLENGE CHAIN - WEBSITE CONNECTION
+// Independent from Pic A Play voting.
+// =====================================
+
+async function getChallengeCurrentUser() {
+    const { data, error } = await supabaseClient.auth.getUser();
+    if (error) throw error;
+    return data.user || null;
+}
+
+function challengeElement(tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (value !== undefined && value !== null) element.textContent = value;
+    return element;
+}
+
+async function loadChallengeChain() {
+    const container = document.getElementById("challenge-chain-list");
+    if (!container) return;
+
+    container.textContent = "Loading challenges...";
+
+    try {
+        const { data: rounds, error } = await supabaseClient
+            .from("owl_pic_challenge_rounds")
+            .select("id,created_by,title,description,status,created_at")
+            .order("created_at", { ascending: false })
+            .limit(30);
+        if (error) throw error;
+
+        const user = await getChallengeCurrentUser();
+        const roundIds = (rounds || []).map(round => round.id);
+        let participants = [];
+        let submissions = [];
+        let challengeVotes = [];
+
+        if (roundIds.length) {
+            const [pResult, sResult, vResult] = await Promise.all([
+                supabaseClient.from("owl_pic_challenge_participants")
+                    .select("id,round_id,user_id,invited_by,slot_number,status")
+                    .in("round_id", roundIds)
+                    .order("slot_number"),
+                supabaseClient.from("owl_pic_challenge_submissions")
+                    .select("id,round_id,user_id,video_url,caption,status,created_at")
+                    .in("round_id", roundIds),
+                supabaseClient.from("owl_pic_challenge_votes")
+                    .select("round_id,submission_id,user_id")
+                    .in("round_id", roundIds)
+            ]);
+            if (pResult.error) throw pResult.error;
+            if (sResult.error) throw sResult.error;
+            if (vResult.error) throw vResult.error;
+            participants = pResult.data || [];
+            submissions = sResult.data || [];
+            challengeVotes = vResult.data || [];
+        }
+
+        const profileIds = [...new Set([
+            ...(rounds || []).map(round => round.created_by),
+            ...participants.map(item => item.user_id),
+            ...submissions.map(item => item.user_id)
+        ])];
+        let profiles = [];
+        if (profileIds.length) {
+            const { data, error: profileError } = await supabaseClient
+                .from("profiles").select("id,username").in("id", profileIds);
+            if (profileError) throw profileError;
+            profiles = data || [];
+        }
+        const usernames = Object.fromEntries(profiles.map(p => [p.id, p.username || "OWL PIC member"]));
+
+        container.innerHTML = "";
+        if (!rounds || rounds.length === 0) {
+            container.appendChild(challengeElement("p", "", "No challenges have started yet. Be the first to create one!"));
+            return;
+        }
+
+        rounds.forEach(round => {
+            const card = challengeElement("article", "challenge-round-card");
+            const heading = challengeElement("h3", "", round.title);
+            const status = challengeElement("span", "challenge-status", round.status.replaceAll("_", " ").toUpperCase());
+            card.append(heading, status);
+
+            const members = participants.filter(p => p.round_id === round.id);
+            const slots = challengeElement("div", "challenge-participant-slots");
+            for (let slot = 1; slot <= 3; slot++) {
+                const member = members.find(p => p.slot_number === slot);
+                const slotCard = challengeElement("div", "challenge-participant-slot");
+                slotCard.appendChild(challengeElement("strong", "", "PLAYER " + slot));
+                if (member) {
+                    slotCard.appendChild(challengeElement("p", "", "@" + (usernames[member.user_id] || "member")));
+                    slotCard.appendChild(challengeElement("small", "", member.status.toUpperCase()));
+                } else {
+                    slotCard.appendChild(challengeElement("p", "challenge-empty-slot", slot === 3 ? "Sponsored placement / open slot" : "Awaiting player"));
+                }
+                slots.appendChild(slotCard);
+            }
+            card.appendChild(slots);
+
+            const myInvite = members.find(p => user && p.user_id === user.id && p.status === "invited");
+            if (myInvite) {
+                const accept = challengeElement("button", "challenge-action-button", "ACCEPT CHALLENGE");
+                accept.type = "button";
+                accept.addEventListener("click", () => respondToChallenge(myInvite.id, round.id, "accepted"));
+                const decline = challengeElement("button", "challenge-secondary-button", "DECLINE");
+                decline.type = "button";
+                decline.addEventListener("click", () => respondToChallenge(myInvite.id, round.id, "declined"));
+                card.append(accept, decline);
+            }
+
+            if (user && round.created_by === user.id && round.status === "in_progress") {
+                const startVoting = challengeElement("button", "challenge-action-button", "OPEN COMMUNITY VOTING");
+                startVoting.type = "button";
+                startVoting.addEventListener("click", () => updateChallengeRound(round.id, "voting"));
+                card.appendChild(startVoting);
+            }
+
+            const roundSubmissions = submissions.filter(s => s.round_id === round.id && s.status === "approved");
+            const voteCounts = {};
+            challengeVotes.filter(v => v.round_id === round.id).forEach(v => {
+                voteCounts[v.submission_id] = (voteCounts[v.submission_id] || 0) + 1;
+            });
+
+            if (roundSubmissions.length) {
+                const submissionList = challengeElement("div", "challenge-submissions");
+                submissionList.appendChild(challengeElement("h4", "", "COMMUNITY ENTRIES"));
+                roundSubmissions.forEach(submission => {
+                    const entry = challengeElement("div", "challenge-submission-card");
+                    entry.appendChild(challengeElement("strong", "", "@" + (usernames[submission.user_id] || "member")));
+                    if (submission.caption) entry.appendChild(challengeElement("p", "", submission.caption));
+                    const videoLink = challengeElement("a", "", "WATCH VIDEO");
+                    videoLink.href = submission.video_url;
+                    videoLink.target = "_blank";
+                    videoLink.rel = "noopener noreferrer";
+                    entry.appendChild(videoLink);
+                    entry.appendChild(challengeElement("p", "", "❤️ " + (voteCounts[submission.id] || 0) + " votes"));
+                    if (user && round.status === "voting" && submission.user_id !== user.id &&
+                        !challengeVotes.some(v => v.round_id === round.id && v.user_id === user.id)) {
+                        const voteButton = challengeElement("button", "challenge-action-button", "VOTE FOR THIS ENTRY");
+                        voteButton.type = "button";
+                        voteButton.addEventListener("click", () => voteForChallengeEntry(round.id, submission.id));
+                        entry.appendChild(voteButton);
+                    }
+                    submissionList.appendChild(entry);
+                });
+                card.appendChild(submissionList);
+            }
+
+            const myAcceptedSlot = members.find(p => user && p.user_id === user.id && p.status === "accepted");
+            const mySubmission = submissions.find(s => s.round_id === round.id && user && s.user_id === user.id);
+            if (myAcceptedSlot && round.status === "in_progress" && !mySubmission) {
+                const submitForm = document.createElement("form");
+                submitForm.className = "challenge-video-form";
+                const videoLabel = challengeElement("label", "", "Your performance video URL");
+                const videoInput = document.createElement("input");
+                videoInput.type = "url";
+                videoInput.required = true;
+                videoInput.placeholder = "Paste a public video link";
+                const captionInput = document.createElement("input");
+                captionInput.type = "text";
+                captionInput.maxLength = 300;
+                captionInput.placeholder = "Caption (optional)";
+                const submitButton = challengeElement("button", "challenge-action-button", "SUBMIT VIDEO");
+                submitButton.type = "submit";
+                submitForm.append(videoLabel, videoInput, captionInput, submitButton);
+                submitForm.addEventListener("submit", async event => {
+                    event.preventDefault();
+                    await submitChallengeVideo(round.id, videoInput.value.trim(), captionInput.value.trim());
+                });
+                card.appendChild(submitForm);
+            } else if (mySubmission) {
+                card.appendChild(challengeElement("p", "challenge-submission-status", "Your video submission: " + mySubmission.status.toUpperCase()));
+            }
+
+            container.appendChild(card);
+        });
+    } catch (error) {
+        console.error("Challenge Chain loading error:", error);
+        container.textContent = "Challenge Chain could not load right now. Please refresh.";
+    }
+}
+
+async function createChallengeRound(event) {
+    event.preventDefault();
+    const message = document.getElementById("challenge-create-message");
+    const title = document.getElementById("challenge-title").value.trim();
+    const playerTwoName = document.getElementById("challenge-player-two").value.trim().replace(/^@/, "");
+    const playerThreeName = document.getElementById("challenge-player-three").value.trim().replace(/^@/, "");
+    message.textContent = "Creating your challenge...";
+
+    try {
+        const user = await getChallengeCurrentUser();
+        if (!user) {
+            message.textContent = "Please sign in before creating a challenge.";
+            return;
+        }
+        if (playerTwoName.toLowerCase() === (user.user_metadata?.username || "").toLowerCase()) {
+            message.textContent = "Choose another member for Player 2.";
+            return;
+        }
+
+        const names = [playerTwoName, playerThreeName].filter(Boolean);
+        if (new Set(names.map(n => n.toLowerCase())).size !== names.length) {
+            message.textContent = "Each participant must have a different username.";
+            return;
+        }
+        const { data: invitees, error: lookupError } = await supabaseClient
+            .from("profiles").select("id,username").in("username", names);
+        if (lookupError) throw lookupError;
+        const byName = new Map((invitees || []).map(p => [(p.username || "").toLowerCase(), p]));
+        if (names.some(name => !byName.has(name.toLowerCase()))) {
+            message.textContent = "One or more usernames could not be found. Check the spelling and try again.";
+            return;
+        }
+        if (invitees.some(p => p.id === user.id)) {
+            message.textContent = "You cannot invite yourself.";
+            return;
+        }
+
+        const { data: round, error: roundError } = await supabaseClient
+            .from("owl_pic_challenge_rounds")
+            .insert({ created_by: user.id, title, status: "open" })
+            .select("id").single();
+        if (roundError) throw roundError;
+
+        const participantRows = [
+            { round_id: round.id, user_id: user.id, invited_by: user.id, slot_number: 1, status: "accepted" },
+            ...names.map((name, index) => ({
+                round_id: round.id,
+                user_id: byName.get(name.toLowerCase()).id,
+                invited_by: user.id,
+                slot_number: index + 2,
+                status: "invited"
+            }))
+        ];
+        const { error: participantsError } = await supabaseClient
+            .from("owl_pic_challenge_participants").insert(participantRows);
+        if (participantsError) throw participantsError;
+
+        message.textContent = "Challenge created and invitation sent!";
+        document.getElementById("challenge-create-form").reset();
+        await loadChallengeChain();
+    } catch (error) {
+        console.error("Challenge creation error:", error);
+        message.textContent = error.message || "Unable to create this challenge.";
+    }
+}
+
+async function respondToChallenge(participantId, roundId, response) {
+    try {
+        const { error } = await supabaseClient
+            .from("owl_pic_challenge_participants")
+            .update({ status: response }).eq("id", participantId);
+        if (error) throw error;
+
+        if (response === "accepted") {
+            const { error: roundError } = await supabaseClient
+                .from("owl_pic_challenge_rounds")
+                .update({ status: "in_progress" })
+                .eq("id", roundId).eq("status", "open");
+            if (roundError) throw roundError;
+        }
+        await loadChallengeChain();
+    } catch (error) {
+        console.error("Challenge response error:", error);
+        alert("Your challenge response could not be saved.");
+    }
+}
+
+async function updateChallengeRound(roundId, status) {
+    try {
+        const { error } = await supabaseClient
+            .from("owl_pic_challenge_rounds")
+            .update({ status }).eq("id", roundId);
+        if (error) throw error;
+        await loadChallengeChain();
+    } catch (error) {
+        console.error("Challenge status update error:", error);
+        alert("The challenge status could not be updated.");
+    }
+}
+
+async function submitChallengeVideo(roundId, videoUrl, caption) {
+    try {
+        const safeUrl = getSafeExternalUrl(videoUrl);
+        if (!safeUrl) {
+            alert("Please enter a valid HTTPS video link.");
+            return;
+        }
+        const user = await getChallengeCurrentUser();
+        if (!user) return;
+        const { error } = await supabaseClient
+            .from("owl_pic_challenge_submissions")
+            .insert({
+                round_id: roundId,
+                user_id: user.id,
+                video_url: safeUrl,
+                caption: caption || null
+            });
+        if (error) throw error;
+        await loadChallengeChain();
+    } catch (error) {
+        console.error("Challenge video submission error:", error);
+        alert("Your video could not be submitted. Please try again.");
+    }
+}
+
+async function voteForChallengeEntry(roundId, submissionId) {
+    try {
+        const user = await getChallengeCurrentUser();
+        if (!user) {
+            alert("Please sign in to vote.");
+            return;
+        }
+        const { error } = await supabaseClient
+            .from("owl_pic_challenge_votes")
+            .insert({ round_id: roundId, submission_id: submissionId, user_id: user.id });
+        if (error) throw error;
+        await loadChallengeChain();
+    } catch (error) {
+        console.error("Challenge vote error:", error);
+        alert("Your vote could not be saved. You may have already voted in this round.");
+    }
+}
+
+const challengeCreateForm = document.getElementById("challenge-create-form");
+if (challengeCreateForm) {
+    challengeCreateForm.addEventListener("submit", createChallengeRound);
+    loadChallengeChain();
+}
+
+// =====================================
+// END OWL PIC CHALLENGE CHAIN
+// =====================================
