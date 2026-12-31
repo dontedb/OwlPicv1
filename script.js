@@ -1112,6 +1112,26 @@ async function loadPicAPlayPlays(sportKey, positionId) {
     }
 }
 
+// Make the Pic A Play navigation link land on the position selector.
+// The position selector is created dynamically after sports load, so resolve it on click.
+const picAPlayNavLink = document.querySelector('nav a[href="#pic-a-play-position-buttons"]');
+if (picAPlayNavLink) {
+    picAPlayNavLink.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        const positionSelector = document.getElementById("pic-a-play-position-buttons");
+        const sportSelector = document.querySelector(".pic-a-play-sport-buttons");
+        const destination = positionSelector || sportSelector;
+
+        if (destination) {
+            destination.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+    });
+}
+
 // Load Pic a Play sports when the page starts.
 loadPicAPlaySports();
 
