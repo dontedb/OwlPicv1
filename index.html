@@ -24,6 +24,7 @@
     <a href="#music">Music</a>
     <a href="#gogo">Go-Go</a>
     <a href="#pic-a-play-position-buttons">Pic A Play</a>
+    <a href="#owl-pic-challenge-chain">Challenge Chain</a>
     <a href="#show-off">Show Off Your Look</a>
     <a href="#community">Community Looks</a>
        <button id="logout-button" type="button">Log Out</button>
@@ -657,6 +658,40 @@
 
 <!-- END OWL PIC - PIC A PLAY -->
 
+
+
+<!-- =====================================
+     OWL PIC CHALLENGE CHAIN
+===================================== -->
+<section class="challenge-chain-section" id="owl-pic-challenge-chain">
+    <div class="section-heading">
+        <h2>🔥 OWL PIC CHALLENGE CHAIN</h2>
+        <p>Challenge a member. Bring your best. Let the community decide.</p>
+    </div>
+
+    <div class="challenge-create-panel">
+        <h3>START A CHALLENGE</h3>
+        <p>Invite one member and optionally invite a third participant.</p>
+        <form id="challenge-create-form">
+            <label for="challenge-title">Challenge Name</label>
+            <input id="challenge-title" type="text" maxlength="100"
+                   placeholder="Example: The 3-Point Challenge" required>
+            <label for="challenge-player-two">Challenge Player 2 (username)</label>
+            <input id="challenge-player-two" type="text" maxlength="40"
+                   autocomplete="off" placeholder="Enter OWL PIC username" required>
+            <label for="challenge-player-three">Invite Player 3 (optional username)</label>
+            <input id="challenge-player-three" type="text" maxlength="40"
+                   autocomplete="off" placeholder="Leave blank for an open third slot">
+            <button type="submit">CREATE CHALLENGE</button>
+            <p id="challenge-create-message" aria-live="polite"></p>
+        </form>
+    </div>
+
+    <div id="challenge-chain-list" class="challenge-chain-list" aria-live="polite">
+        <p>Loading challenges...</p>
+    </div>
+</section>
+<!-- END OWL PIC CHALLENGE CHAIN -->
 
         </footer>
     </main>
