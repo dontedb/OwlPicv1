@@ -2245,6 +2245,59 @@ footer .hashtag {
     margin: 10px 0;
 }
 
+/* OWL PIC center-court identity for the Logo Shot play */
+.pic-logo-shot-stage {
+    width: min(100%, 340px);
+    min-height: 190px;
+    margin: 18px auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 2px solid rgba(209, 90, 255, 0.85);
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse at center, rgba(112, 34, 181, 0.55), rgba(8, 7, 12, 0.96) 72%);
+    box-shadow: 0 0 22px rgba(167, 43, 255, 0.35), inset 0 0 22px rgba(209, 90, 255, 0.16);
+}
+
+.pic-logo-shot-court-label {
+    color: #e7c4ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.pic-logo-shot-logo {
+    display: block;
+    width: min(62%, 180px);
+    max-height: 105px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 12px rgba(209, 90, 255, 0.7));
+}
+
+.pic-logo-shot-brand-label {
+    color: #ffffff;
+    font-size: 17px;
+    letter-spacing: 4px;
+    text-shadow: 0 0 10px #a72bff;
+}
+
+@media (max-width: 700px) {
+    .pic-logo-shot-stage {
+        min-height: 165px;
+        padding: 14px;
+    }
+
+    .pic-logo-shot-logo {
+        max-height: 85px;
+    }
+}
+
 .pic-a-play-card p {
     color: #c8b5d8;
     line-height: 1.5;
