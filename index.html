@@ -673,9 +673,21 @@
         <h3>START A CHALLENGE</h3>
         <p>Invite one member and optionally invite a third participant.</p>
         <form id="challenge-create-form">
+            <label for="challenge-category">Challenge Category</label>
+            <select id="challenge-category" required>
+                <option value="fashion">Fashion</option>
+                <option value="music">Music</option>
+                <option value="sports" selected>Sports</option>
+                <option value="dance">Dance</option>
+            </select>
+            <label for="challenge-visibility">Who Can See This Challenge?</label>
+            <select id="challenge-visibility" required>
+                <option value="public" selected>Public — Share with the OWL PIC community</option>
+                <option value="private">Private — Only the invited participants</option>
+            </select>
             <label for="challenge-title">Challenge Name</label>
             <input id="challenge-title" type="text" maxlength="100"
-                   placeholder="Example: The 3-Point Challenge" required>
+                   placeholder="Example: The Timberland Style Challenge" required>
             <label for="challenge-player-two">Challenge Player 2 (username)</label>
             <input id="challenge-player-two" type="text" maxlength="40"
                    autocomplete="off" placeholder="Enter OWL PIC username" required>
