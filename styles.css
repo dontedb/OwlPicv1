@@ -3166,3 +3166,169 @@ footer .hashtag {
 .challenge-visibility-label {
     border-color: #7130a8;
 }
+
+
+/* =====================================
+   OWL PIC HEADER ALIGNMENT
+   Center the brand and keep account actions together.
+===================================== */
+.topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+        ". brand account"
+        "navigation navigation navigation";
+    align-items: center;
+    column-gap: 20px;
+    row-gap: 12px;
+}
+.topbar .brand {
+    grid-area: brand;
+    justify-self: center;
+}
+.topbar nav {
+    grid-area: navigation;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+}
+.topbar .auth-buttons {
+    grid-area: account;
+    justify-self: end;
+    margin-left: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 9px;
+}
+.topbar .auth-buttons a,
+.topbar .auth-buttons button {
+    white-space: nowrap;
+}
+.topbar #logout-button {
+    min-height: 36px;
+    padding: 8px 13px;
+    color: #fff;
+    background: #21102d;
+    border: 1px solid #9635d5;
+    border-radius: 7px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.topbar #logout-button:hover {
+    background: #542078;
+    box-shadow: 0 0 12px rgba(209, 90, 255, .35);
+}
+@media (max-width: 760px) {
+    .topbar {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "brand"
+            "account"
+            "navigation";
+        justify-items: center;
+        row-gap: 14px;
+    }
+    .topbar .brand,
+    .topbar .auth-buttons,
+    .topbar nav {
+        justify-self: center;
+    }
+    .topbar .auth-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .topbar nav {
+        gap: 12px 16px;
+    }
+}
+
+/* =====================================
+   CHALLENGE CHAIN - MATCH OWL PIC BRAND
+===================================== */
+.challenge-chain-section {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(167, 43, 255, .22), transparent 48%),
+        linear-gradient(145deg, #100b18 0%, #08070c 72%);
+    border: 1px solid #9635d5;
+    box-shadow: 0 0 26px rgba(167, 43, 255, .18), inset 0 0 24px rgba(113, 48, 168, .08);
+}
+.challenge-chain-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #d15aff, #9635d5, transparent);
+    box-shadow: 0 0 14px #a72bff;
+}
+.challenge-chain-section > .section-heading {
+    position: relative;
+    text-align: center;
+    margin-bottom: 30px;
+}
+.challenge-chain-section > .section-heading h2 {
+    font-size: clamp(25px, 4vw, 36px);
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 16px rgba(167, 43, 255, .55);
+}
+.challenge-chain-section > .section-heading p {
+    color: #d5c8df;
+    font-size: 15px;
+}
+.challenge-create-panel {
+    background:
+        radial-gradient(ellipse at top, rgba(113, 48, 168, .16), transparent 68%),
+        linear-gradient(145deg, #17101f, #0b0810);
+    border-color: rgba(150, 53, 213, .8);
+    box-shadow: 0 0 18px rgba(113, 48, 168, .16);
+}
+.challenge-create-panel h3 {
+    font-size: 21px;
+    letter-spacing: 1.3px;
+    text-shadow: 0 0 12px rgba(209, 90, 255, .4);
+}
+#challenge-create-form input:focus,
+#challenge-create-form select:focus,
+.challenge-video-form input:focus {
+    outline: none;
+    border-color: #d15aff;
+    box-shadow: 0 0 0 3px rgba(209, 90, 255, .13), 0 0 12px rgba(167, 43, 255, .2);
+}
+#challenge-create-form button:hover,
+.challenge-action-button:hover {
+    filter: brightness(1.14);
+    box-shadow: 0 0 16px rgba(209, 90, 255, .35);
+}
+.challenge-round-card {
+    background: linear-gradient(145deg, rgba(25, 15, 35, .98), rgba(9, 7, 13, .98));
+    border-color: rgba(150, 53, 213, .75);
+    box-shadow: 0 0 16px rgba(113, 48, 168, .12);
+}
+.challenge-participant-slot,
+.challenge-submission-card {
+    background: linear-gradient(145deg, #1b1125, #0d0913);
+    border-color: rgba(150, 53, 213, .55);
+}
+.challenge-category-label {
+    color: #f0d8ff;
+    background: rgba(113, 48, 168, .2);
+    border-color: #a72bff;
+}
+.challenge-visibility-label {
+    color: #d9c5e8;
+    background: rgba(8, 7, 12, .65);
+}
+@media (max-width: 650px) {
+    .challenge-chain-section {
+        width: 96%;
+        margin: 30px auto;
+        border-radius: 14px;
+    }
+    .challenge-chain-section > .section-heading h2 {
+        letter-spacing: .5px;
+    }
+}
