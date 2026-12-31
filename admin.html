@@ -164,6 +164,7 @@
            <a href="#music-management">Music Management</a>
 <a href="#music-voting">Music Voting</a>
 <a href="#music-placements">OWL PIC Featured 10</a>
+<a href="#sports-media">Pic A Play Media</a>
             <a href="#moderation">Photo Moderation</a>
             <a href="#analytics">Analytics</a>
             <a href="#advertising">Advertising</a>
@@ -319,6 +320,32 @@
     <div class="admin-section">
         <h3>Campaign History</h3>
         <div id="music-campaign-history"></div>
+    </div>
+</section>
+
+
+<section id="sports-media">
+    <h2 class="section-title">Pic A Play Sports Media</h2>
+    <div class="admin-section">
+        <h3>Upload a Photo or Video</h3>
+        <p>Choose an approved play and upload its photo or video. New uploads remain hidden until you activate them.</p>
+        <form id="sports-media-upload-form">
+            <label for="sports-media-play">Approved Play</label><br>
+            <select id="sports-media-play" required style="max-width:600px;width:100%;padding:10px;margin:8px 0 15px;background:#21172b;color:white;border:1px solid #7130a8;border-radius:6px;">
+                <option value="">Loading approved plays...</option>
+            </select><br>
+            <label for="sports-media-file">Photo or Video</label><br>
+            <input id="sports-media-file" type="file" accept="image/*,video/mp4,video/webm,video/ogg" required style="display:block;margin:10px 0 15px;max-width:100%;"><br>
+            <label for="sports-media-alt">Description (optional)</label><br>
+            <input id="sports-media-alt" type="text" maxlength="200" placeholder="Describe this media" style="max-width:600px;width:100%;box-sizing:border-box;padding:10px;margin:8px 0 15px;background:#21172b;color:white;border:1px solid #7130a8;border-radius:6px;"><br>
+            <button class="admin-button" id="sports-media-upload-button" type="submit">Upload Media</button>
+        </form>
+        <p id="sports-media-upload-status">Uploads are hidden from visitors until activated.</p>
+    </div>
+    <div class="admin-section">
+        <h3>Uploaded Sports Media</h3>
+        <button class="admin-button" type="button" id="refresh-sports-media-button">Refresh Media List</button>
+        <div id="sports-media-list" style="margin-top:15px;">Loading...</div>
     </div>
 </section>
 
@@ -1459,6 +1486,141 @@ async function updateUniversalCampaignStatus(campaignId, newStatus) {
         alert("Unable to update campaign: " + error.message);
     }
 }
+
+// ==========================================
+// OWL PIC - OWNER-ONLY PIC A PLAY MEDIA
+// ==========================================
+async function loadSportsMediaPlays() {
+    const select = document.getElementById("sports-media-play");
+    if (!select) return;
+    try {
+        const { data, error } = await supabaseClient.from("sports_plays")
+            .select("id, play_name, sport_key").eq("status", "approved")
+            .order("play_name", { ascending: true });
+        if (error) throw error;
+        select.innerHTML = '<option value="">Choose an approved play</option>';
+        (data || []).forEach(play => {
+            const option = document.createElement("option");
+            option.value = play.id;
+            option.textContent = (play.sport_key || "SPORT").toUpperCase() + " — " + play.play_name;
+            select.appendChild(option);
+        });
+        if (!data || !data.length) select.innerHTML = '<option value="">No approved plays available</option>';
+    } catch (error) {
+        select.innerHTML = '<option value="">Could not load plays</option>';
+        document.getElementById("sports-media-upload-status").textContent = error.message;
+    }
+}
+
+async function loadSportsMediaList() {
+    const list = document.getElementById("sports-media-list");
+    if (!list) return;
+    list.textContent = "Loading sports media...";
+    try {
+        const [mediaResult, playsResult] = await Promise.all([
+            supabaseClient.from("sports_play_media").select("id,play_id,media_type,media_url,alt_text,is_active,created_at").order("created_at", { ascending: false }),
+            supabaseClient.from("sports_plays").select("id,play_name")
+        ]);
+        if (mediaResult.error) throw mediaResult.error;
+        if (playsResult.error) throw playsResult.error;
+        const names = Object.fromEntries((playsResult.data || []).map(p => [p.id, p.play_name]));
+        list.innerHTML = "";
+        if (!mediaResult.data || !mediaResult.data.length) {
+            list.textContent = "No sports media uploaded yet.";
+            return;
+        }
+        mediaResult.data.forEach(item => {
+            const card = document.createElement("div");
+            card.style.cssText = "background:#21172b;border:1px solid #7130a8;border-radius:9px;padding:14px;margin:12px 0;";
+            const info = document.createElement("p");
+            info.textContent = (names[item.play_id] || "Play") + " — " + item.media_type.toUpperCase() + " — " + (item.is_active ? "ACTIVE / PUBLIC" : "INACTIVE / HIDDEN");
+            card.appendChild(info);
+            const url = item.media_url.startsWith("http") ? item.media_url : supabaseClient.storage.from("sports-play-media").getPublicUrl(item.media_url).data.publicUrl;
+            const preview = document.createElement(item.media_type === "image" ? "img" : "video");
+            preview.src = url;
+            if (item.media_type === "image") preview.alt = item.alt_text || "Sports media preview";
+            else preview.controls = true;
+            preview.style.cssText = "display:block;max-width:360px;width:100%;max-height:220px;object-fit:contain;margin:8px 0;";
+            card.appendChild(preview);
+            const toggle = document.createElement("button");
+            toggle.className = "admin-button";
+            toggle.textContent = item.is_active ? "Deactivate" : "Activate for Visitors";
+            toggle.onclick = () => setSportsMediaActive(item.id, !item.is_active);
+            card.appendChild(toggle);
+            const del = document.createElement("button");
+            del.className = "admin-button";
+            del.style.marginLeft = "8px";
+            del.textContent = "Delete";
+            del.onclick = () => deleteSportsMedia(item.id, item.media_url);
+            card.appendChild(del);
+            list.appendChild(card);
+        });
+    } catch (error) {
+        list.textContent = "Unable to load sports media: " + error.message;
+    }
+}
+
+async function uploadSportsMedia(event) {
+    event.preventDefault();
+    if (currentAdminRole !== "owner") return alert("Only the owner can upload sports media.");
+    const playId = document.getElementById("sports-media-play").value;
+    const file = document.getElementById("sports-media-file").files[0];
+    const status = document.getElementById("sports-media-upload-status");
+    const button = document.getElementById("sports-media-upload-button");
+    if (!playId || !file) { status.textContent = "Choose an approved play and a file."; return; }
+    const image = file.type.startsWith("image/");
+    const video = file.type.startsWith("video/");
+    if (!image && !video) { status.textContent = "Choose an image or video file."; return; }
+    button.disabled = true;
+    status.textContent = "Uploading...";
+    const path = playId + "/" + Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    try {
+        const { error: storageError } = await supabaseClient.storage.from("sports-play-media")
+            .upload(path, file, { contentType: file.type, upsert: false });
+        if (storageError) throw storageError;
+        const { error: rowError } = await supabaseClient.from("sports_play_media").insert({
+            play_id: playId, media_type: image ? "image" : "video", media_url: path,
+            alt_text: document.getElementById("sports-media-alt").value.trim() || null,
+            is_active: false
+        });
+        if (rowError) {
+            await supabaseClient.storage.from("sports-play-media").remove([path]);
+            throw rowError;
+        }
+        document.getElementById("sports-media-upload-form").reset();
+        status.textContent = "Upload complete. It is hidden from visitors until you activate it below.";
+        await loadSportsMediaList();
+    } catch (error) {
+        status.textContent = "Upload failed: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function setSportsMediaActive(id, active) {
+    if (currentAdminRole !== "owner") return;
+    const { error } = await supabaseClient.from("sports_play_media").update({ is_active: active }).eq("id", id);
+    if (error) return alert("Unable to update media: " + error.message);
+    await loadSportsMediaList();
+}
+
+async function deleteSportsMedia(id, path) {
+    if (currentAdminRole !== "owner") return;
+    if (!confirm("Delete this sports photo or video? This cannot be undone.")) return;
+    try {
+        const { error } = await supabaseClient.from("sports_play_media").delete().eq("id", id);
+        if (error) throw error;
+        if (!path.startsWith("http")) {
+            const { error: storageError } = await supabaseClient.storage.from("sports-play-media").remove([path]);
+            if (storageError) throw storageError;
+        }
+        await loadSportsMediaList();
+    } catch (error) { alert("Unable to delete media: " + error.message); }
+}
+
+document.getElementById("sports-media-upload-form")?.addEventListener("submit", uploadSportsMedia);
+document.getElementById("refresh-sports-media-button")?.addEventListener("click", loadSportsMediaList);
+
        async function checkAdminAccess() {
 
     const message = document.getElementById("access-message");
@@ -1504,6 +1666,7 @@ async function updateUniversalCampaignStatus(campaignId, newStatus) {
             "music-management",
             "music-voting",
             "music-placements",
+            "sports-media",
             "analytics",
             "advertising",
             "reports",
@@ -1729,6 +1892,8 @@ async function reviewPhoto(submissionId, action) {
     loadPendingPhotos();
     loadMusicVotes();
     loadMusicModerationLists();
+    loadSportsMediaPlays();
+    loadSportsMediaList();
 }
 
     else if (
