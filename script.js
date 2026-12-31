@@ -3007,7 +3007,7 @@ async function loadChallengeChain() {
     try {
         const { data: rounds, error } = await supabaseClient
             .from("owl_pic_challenge_rounds")
-            .select("id,created_by,title,description,status,created_at")
+            .select("id,created_by,title,description,category,visibility,status,created_at")
             .order("created_at", { ascending: false })
             .limit(30);
         if (error) throw error;
@@ -3062,8 +3062,12 @@ async function loadChallengeChain() {
         rounds.forEach(round => {
             const card = challengeElement("article", "challenge-round-card");
             const heading = challengeElement("h3", "", round.title);
+            const categoryLabel = challengeElement("span", "challenge-category-label",
+                (round.category || "sports").toUpperCase() + " CHALLENGE");
+            const visibilityLabel = challengeElement("span", "challenge-visibility-label",
+                round.visibility === "private" ? "🔒 PRIVATE CHALLENGE" : "🌎 PUBLIC CHALLENGE");
             const status = challengeElement("span", "challenge-status", round.status.replaceAll("_", " ").toUpperCase());
-            card.append(heading, status);
+            card.append(heading, categoryLabel, visibilityLabel, status);
 
             const members = participants.filter(p => p.round_id === round.id);
             const slots = challengeElement("div", "challenge-participant-slots");
@@ -3168,6 +3172,8 @@ async function createChallengeRound(event) {
     event.preventDefault();
     const message = document.getElementById("challenge-create-message");
     const title = document.getElementById("challenge-title").value.trim();
+    const category = document.getElementById("challenge-category").value;
+    const visibility = document.getElementById("challenge-visibility").value;
     const playerTwoName = document.getElementById("challenge-player-two").value.trim().replace(/^@/, "");
     const playerThreeName = document.getElementById("challenge-player-three").value.trim().replace(/^@/, "");
     message.textContent = "Creating your challenge...";
@@ -3203,7 +3209,7 @@ async function createChallengeRound(event) {
 
         const { data: round, error: roundError } = await supabaseClient
             .from("owl_pic_challenge_rounds")
-            .insert({ created_by: user.id, title, status: "open" })
+            .insert({ created_by: user.id, title, category, visibility, status: "open" })
             .select("id").single();
         if (roundError) throw roundError;
 
