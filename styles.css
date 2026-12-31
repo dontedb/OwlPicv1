@@ -26,6 +26,20 @@ body {
     border-bottom: 1px solid #7130a8;
 }
 
+.topbar nav {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 16px;
+}
+
+.auth-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
 .brand {
     display: flex;
     align-items: center;
@@ -847,12 +861,6 @@ footer .hashtag {
 }
 
 /* OWL PIC SIGN IN / SIGN UP BUTTONS */
-
-.auth-buttons {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
 
 .auth-buttons a {
     display: inline-block;
