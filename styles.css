@@ -3138,3 +3138,31 @@ footer .hashtag {
     .challenge-participant-slots { grid-template-columns: 1fr; }
     .challenge-action-button, .challenge-secondary-button { width: 100%; margin: 5px 0; }
 }
+
+
+/* Challenge Chain category and privacy controls */
+#challenge-create-form select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 13px;
+    color: #fff;
+    background: #08070c;
+    border: 1px solid #7130a8;
+    border-radius: 8px;
+    font: inherit;
+}
+.challenge-category-label,
+.challenge-visibility-label {
+    display: inline-block;
+    margin: 8px 8px 8px 0;
+    padding: 6px 10px;
+    border: 1px solid #9635d5;
+    border-radius: 999px;
+    color: #e8d8ff;
+    font-size: .78rem;
+    letter-spacing: .04em;
+}
+.challenge-visibility-label {
+    border-color: #7130a8;
+}
