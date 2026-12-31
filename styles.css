@@ -2926,3 +2926,96 @@ footer .hashtag {
         max-height: 240px;
     }
 }
+
+
+/* =====================================
+   PIC A PLAY - LOGO SHOT COURT (REFERENCE IMAGE)
+   Restore the dark purple center-court presentation.
+===================================== */
+.pic-logo-shot-stage {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 520px);
+    aspect-ratio: 519 / 383;
+    min-height: 0;
+    margin: 20px auto;
+    padding: 0;
+    display: block;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background:
+        radial-gradient(ellipse at 50% 50%, rgba(83, 31, 111, 0.28), transparent 65%),
+        linear-gradient(145deg, #21142a, #100b17 72%, #0b0810);
+    box-shadow: none;
+}
+
+.pic-logo-shot-stage::before {
+    content: "";
+    position: absolute;
+    inset: 16.5% 3.2% 4.5%;
+    border: 3px solid #a94ee8;
+    border-radius: 50%;
+    background: none;
+    box-shadow: 0 0 12px rgba(209, 90, 255, 0.28);
+    pointer-events: none;
+}
+
+.pic-logo-shot-stage::after {
+    display: none;
+}
+
+.pic-logo-shot-court-label {
+    top: 25.5%;
+    font-size: clamp(9px, 2.5vw, 16px);
+    letter-spacing: 4px;
+    color: #f1d9ff;
+    text-shadow: 0 0 8px rgba(209, 90, 255, 0.45);
+}
+
+.pic-logo-shot-logo {
+    left: 50%;
+    top: 55%;
+    width: 48%;
+    height: 43%;
+    max-width: 250px;
+    max-height: none;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.75))
+            drop-shadow(0 0 8px rgba(209,90,255,.35));
+}
+
+.pic-logo-shot-brand-label {
+    bottom: 12%;
+    font-size: clamp(13px, 3vw, 25px);
+    letter-spacing: 5px;
+    text-shadow: 0 0 9px rgba(209, 90, 255, 0.35);
+}
+
+/* Keep anchor destinations visible below the sticky navigation. */
+#pic-a-play-position-buttons,
+#pic-a-play-list {
+    scroll-margin-top: 105px;
+}
+
+@media (max-width: 700px) {
+    .pic-logo-shot-stage {
+        min-height: 0;
+        padding: 0;
+    }
+
+    .pic-logo-shot-logo {
+        width: 49%;
+        height: 42%;
+        max-height: none;
+    }
+
+    .pic-logo-shot-court-label {
+        letter-spacing: 2.5px;
+    }
+
+    .pic-logo-shot-brand-label {
+        letter-spacing: 3px;
+    }
+}
