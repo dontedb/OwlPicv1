@@ -997,6 +997,31 @@ async function loadPicAPlayPlays(sportKey, positionId) {
             title.textContent = play.play_name || "Sports Play";
             card.appendChild(title);
 
+            // Give Logo Shot its OWL PIC center-court identity.
+            if (play.play_name === "Logo Shot") {
+                const logoStage = document.createElement("div");
+                logoStage.className = "pic-logo-shot-stage";
+
+                const courtLabel = document.createElement("span");
+                courtLabel.className = "pic-logo-shot-court-label";
+                courtLabel.textContent = "CENTER COURT";
+
+                const logo = document.createElement("img");
+                logo.className = "pic-logo-shot-logo";
+                logo.src = "images/Regal%20Purple%20Owl%20Graffiti%20Logo.png";
+                logo.alt = "OWL PIC logo at center court";
+                logo.loading = "lazy";
+
+                const brandLabel = document.createElement("strong");
+                brandLabel.className = "pic-logo-shot-brand-label";
+                brandLabel.textContent = "OWL PIC";
+
+                logoStage.appendChild(courtLabel);
+                logoStage.appendChild(logo);
+                logoStage.appendChild(brandLabel);
+                card.appendChild(logoStage);
+            }
+
             if (play.description) {
                 const description = document.createElement("p");
                 description.textContent = play.description;
