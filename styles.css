@@ -3019,3 +3019,122 @@ footer .hashtag {
         letter-spacing: 3px;
     }
 }
+
+
+/* =====================================
+   OWL PIC CHALLENGE CHAIN - RESPONSIVE STYLING
+   Separate from Pic A Play
+===================================== */
+.challenge-chain-section {
+    width: min(94%, 1200px);
+    margin: 48px auto;
+    padding: clamp(20px, 4vw, 42px);
+    box-sizing: border-box;
+    color: #fff;
+    background: radial-gradient(ellipse at top, rgba(113,48,168,.18), transparent 60%), #0c0911;
+    border: 1px solid #7130a8;
+    border-radius: 18px;
+    box-shadow: 0 0 22px rgba(155,77,255,.14);
+}
+.challenge-create-panel, .challenge-round-card {
+    max-width: 900px;
+    margin: 24px auto;
+    padding: 22px;
+    background: #100b18;
+    border: 1px solid #7130a8;
+    border-radius: 14px;
+}
+.challenge-create-panel h3, .challenge-round-card h3 {
+    color: #d15aff;
+    text-align: center;
+}
+.challenge-create-panel p, .challenge-round-card p,
+.challenge-round-card small {
+    color: #c8b5d8;
+    line-height: 1.5;
+}
+#challenge-create-form, .challenge-video-form {
+    display: grid;
+    gap: 10px;
+}
+#challenge-create-form label, .challenge-video-form label {
+    color: #e8d8ff;
+    font-weight: 700;
+}
+#challenge-create-form input, .challenge-video-form input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 13px;
+    color: #fff;
+    background: #08070c;
+    border: 1px solid #7130a8;
+    border-radius: 8px;
+}
+#challenge-create-form button, .challenge-action-button,
+.challenge-secondary-button {
+    min-height: 44px;
+    padding: 11px 16px;
+    color: #fff;
+    background: linear-gradient(100deg, #7022b5, #a83bd8);
+    border: 1px solid #d98aff;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    margin: 6px 6px 6px 0;
+}
+.challenge-secondary-button {
+    background: #24152f;
+    border-color: #7130a8;
+}
+#challenge-create-message {
+    text-align: center;
+    color: #d15aff;
+}
+.challenge-status {
+    display: block;
+    margin: 10px 0 16px;
+    color: #d8a2ff;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+.challenge-participant-slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+.challenge-participant-slot {
+    min-width: 0;
+    padding: 14px;
+    text-align: center;
+    background: #17101f;
+    border: 1px solid #57316e;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+.challenge-participant-slot strong { color: #d15aff; }
+.challenge-empty-slot { font-size: 13px; }
+.challenge-submissions { margin-top: 20px; }
+.challenge-submission-card {
+    margin: 12px 0;
+    padding: 14px;
+    background: #17101f;
+    border: 1px solid #57316e;
+    border-radius: 10px;
+}
+.challenge-submission-card a {
+    display: inline-block;
+    margin: 8px 10px;
+    color: #e4b5ff;
+    font-weight: 800;
+}
+.challenge-submission-status { color: #d15aff !important; }
+@media (max-width: 650px) {
+    .challenge-chain-section { padding: 20px 14px; }
+    .challenge-create-panel, .challenge-round-card { padding: 16px 12px; }
+    .challenge-participant-slots { grid-template-columns: 1fr; }
+    .challenge-action-button, .challenge-secondary-button { width: 100%; margin: 5px 0; }
+}
