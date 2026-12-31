@@ -2789,3 +2789,35 @@ footer .hashtag {
     }
 }
 
+
+
+/* PIC A PLAY - SPORTS PHOTO AND VIDEO MEDIA */
+.pic-play-media {
+    width: 100%;
+    margin: 14px 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #08070c;
+    border: 1px solid rgba(150, 53, 213, 0.55);
+}
+.pic-play-media img,
+.pic-play-media video {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+.pic-play-media a {
+    display: inline-block;
+    padding: 10px 14px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+}
+@media (max-width: 700px) {
+    .pic-play-media img,
+    .pic-play-media video {
+        max-height: 240px;
+    }
+}
