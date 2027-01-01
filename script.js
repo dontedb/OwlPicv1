@@ -3053,6 +3053,19 @@ async function loadChallengeChain() {
         }
         const usernames = Object.fromEntries(profiles.map(p => [p.id, p.username || "OWL PIC member"]));
 
+        // Challenge videos are stored in a private bucket. Create short-lived
+        // signed URLs only for members allowed to read each challenge.
+        await Promise.all((submissions || []).map(async submission => {
+            if (!submission.video_url || /^https:\/\//i.test(submission.video_url)) {
+                submission.display_video_url = submission.video_url;
+                return;
+            }
+            const { data: signed, error: signedError } = await supabaseClient.storage
+                .from("challenge-videos")
+                .createSignedUrl(submission.video_url, 60 * 60);
+            if (!signedError && signed) submission.display_video_url = signed.signedUrl;
+        }));
+
         container.innerHTML = "";
         if (!rounds || rounds.length === 0) {
             container.appendChild(challengeElement("p", "", "No challenges have started yet. Be the first to create one!"));
@@ -3116,11 +3129,18 @@ async function loadChallengeChain() {
                     const entry = challengeElement("div", "challenge-submission-card");
                     entry.appendChild(challengeElement("strong", "", "@" + (usernames[submission.user_id] || "member")));
                     if (submission.caption) entry.appendChild(challengeElement("p", "", submission.caption));
-                    const videoLink = challengeElement("a", "", "WATCH VIDEO");
-                    videoLink.href = submission.video_url;
-                    videoLink.target = "_blank";
-                    videoLink.rel = "noopener noreferrer";
-                    entry.appendChild(videoLink);
+                    const videoUrl = submission.display_video_url || getSafeExternalUrl(submission.video_url);
+                    if (videoUrl) {
+                        const videoPlayer = document.createElement("video");
+                        videoPlayer.className = "challenge-video-player";
+                        videoPlayer.controls = true;
+                        videoPlayer.playsInline = true;
+                        videoPlayer.preload = "metadata";
+                        videoPlayer.src = videoUrl;
+                        entry.appendChild(videoPlayer);
+                    } else {
+                        entry.appendChild(challengeElement("p", "challenge-submission-status", "Video preview is unavailable. Please refresh or check your access."));
+                    }
                     entry.appendChild(challengeElement("p", "", "❤️ " + (voteCounts[submission.id] || 0) + " votes"));
                     if (user && round.status === "voting" && submission.user_id !== user.id &&
                         !challengeVotes.some(v => v.round_id === round.id && v.user_id === user.id)) {
@@ -3139,21 +3159,51 @@ async function loadChallengeChain() {
             if (myAcceptedSlot && round.status === "in_progress" && !mySubmission) {
                 const submitForm = document.createElement("form");
                 submitForm.className = "challenge-video-form";
-                const videoLabel = challengeElement("label", "", "Your performance video URL");
+                const videoLabel = challengeElement("label", "", "Upload your performance video");
                 const videoInput = document.createElement("input");
-                videoInput.type = "url";
+                videoInput.type = "file";
+                videoInput.accept = "video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm";
                 videoInput.required = true;
-                videoInput.placeholder = "Paste a public video link";
+                videoInput.setAttribute("aria-label", "Choose a challenge video from your device");
+                const uploadHelp = challengeElement("small", "challenge-upload-help", "MP4, MOV or WEBM • Maximum 100 MB");
+                const preview = document.createElement("video");
+                preview.className = "challenge-video-preview";
+                preview.controls = true;
+                preview.playsInline = true;
+                preview.hidden = true;
+                videoInput.addEventListener("change", () => {
+                    const file = videoInput.files && videoInput.files[0];
+                    if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+                    preview.hidden = !file;
+                    if (file) {
+                        preview.dataset.objectUrl = URL.createObjectURL(file);
+                        preview.src = preview.dataset.objectUrl;
+                    } else {
+                        preview.removeAttribute("src");
+                    }
+                });
                 const captionInput = document.createElement("input");
                 captionInput.type = "text";
                 captionInput.maxLength = 300;
                 captionInput.placeholder = "Caption (optional)";
-                const submitButton = challengeElement("button", "challenge-action-button", "SUBMIT VIDEO");
+                const submitButton = challengeElement("button", "challenge-action-button", "UPLOAD & SUBMIT VIDEO");
                 submitButton.type = "submit";
-                submitForm.append(videoLabel, videoInput, captionInput, submitButton);
+                submitForm.append(videoLabel, videoInput, uploadHelp, preview, captionInput, submitButton);
                 submitForm.addEventListener("submit", async event => {
                     event.preventDefault();
-                    await submitChallengeVideo(round.id, videoInput.value.trim(), captionInput.value.trim());
+                    const file = videoInput.files && videoInput.files[0];
+                    if (!file) {
+                        alert("Please choose a video first.");
+                        return;
+                    }
+                    submitButton.disabled = true;
+                    submitButton.textContent = "UPLOADING VIDEO...";
+                    try {
+                        await submitChallengeVideo(round.id, file, captionInput.value.trim());
+                    } finally {
+                        submitButton.disabled = false;
+                        submitButton.textContent = "UPLOAD & SUBMIT VIDEO";
+                    }
                 });
                 card.appendChild(submitForm);
             } else if (mySubmission) {
@@ -3270,28 +3320,47 @@ async function updateChallengeRound(roundId, status) {
     }
 }
 
-async function submitChallengeVideo(roundId, videoUrl, caption) {
+async function submitChallengeVideo(roundId, file, caption) {
+    let uploadedPath = null;
     try {
-        const safeUrl = getSafeExternalUrl(videoUrl);
-        if (!safeUrl) {
-            alert("Please enter a valid HTTPS video link.");
-            return;
-        }
         const user = await getChallengeCurrentUser();
         if (!user) return;
-        const { error } = await supabaseClient
+        if (!(file instanceof File) || !file.type.startsWith("video/")) {
+            throw new Error("Please select a valid video file.");
+        }
+        if (file.size > 100 * 1024 * 1024) {
+            throw new Error("Your video must be 100 MB or smaller.");
+        }
+        const allowedTypes = ["video/mp4", "video/quicktime", "video/webm"];
+        if (!allowedTypes.includes(file.type)) {
+            throw new Error("Please use an MP4, MOV, or WEBM video.");
+        }
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        uploadedPath = roundId + "/" + user.id + "/" + Date.now() + "-" + safeName;
+        const { error: uploadError } = await supabaseClient.storage
+            .from("challenge-videos")
+            .upload(uploadedPath, file, {
+                cacheControl: "3600",
+                contentType: file.type,
+                upsert: false
+            });
+        if (uploadError) throw uploadError;
+        const { error: insertError } = await supabaseClient
             .from("owl_pic_challenge_submissions")
             .insert({
                 round_id: roundId,
                 user_id: user.id,
-                video_url: safeUrl,
+                video_url: uploadedPath,
                 caption: caption || null
             });
-        if (error) throw error;
+        if (insertError) throw insertError;
         await loadChallengeChain();
     } catch (error) {
-        console.error("Challenge video submission error:", error);
-        alert("Your video could not be submitted. Please try again.");
+        if (uploadedPath) {
+            await supabaseClient.storage.from("challenge-videos").remove([uploadedPath]);
+        }
+        console.error("Challenge video upload error:", error);
+        alert(error.message || "Your video could not be uploaded. Please try again.");
     }
 }
 
