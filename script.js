@@ -3244,10 +3244,14 @@ async function createChallengeRound(event) {
             message.textContent = "Each participant must have a different username.";
             return;
         }
-        const { data: invitees, error: lookupError } = await supabaseClient
-            .from("profiles").select("id,username").in("username", names);
-        if (lookupError) throw lookupError;
-        const byName = new Map((invitees || []).map(p => [(p.username || "").toLowerCase(), p]));
+        let invitees = [];
+        if (names.length) {
+            const { data, error: lookupError } = await supabaseClient
+                .from("profiles").select("id,username").in("username", names);
+            if (lookupError) throw lookupError;
+            invitees = data || [];
+        }
+        const byName = new Map(invitees.map(p => [(p.username || "").toLowerCase(), p]));
         if (names.some(name => !byName.has(name.toLowerCase()))) {
             message.textContent = "One or more usernames could not be found. Check the spelling and try again.";
             return;
@@ -3259,7 +3263,10 @@ async function createChallengeRound(event) {
 
         const { data: round, error: roundError } = await supabaseClient
             .from("owl_pic_challenge_rounds")
-            .insert({ created_by: user.id, title, category, visibility, status: "open" })
+            .insert({
+                created_by: user.id, title, category, visibility,
+                status: names.length ? "open" : "in_progress"
+            })
             .select("id").single();
         if (roundError) throw roundError;
 
