@@ -3234,7 +3234,7 @@ async function createChallengeRound(event) {
             message.textContent = "Please sign in before creating a challenge.";
             return;
         }
-        if (playerTwoName.toLowerCase() === (user.user_metadata?.username || "").toLowerCase()) {
+        if (playerTwoName && playerTwoName.toLowerCase() === (user.user_metadata?.username || "").toLowerCase()) {
             message.textContent = "Choose another member for Player 2.";
             return;
         }
