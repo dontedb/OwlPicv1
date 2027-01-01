@@ -3332,3 +3332,47 @@ footer .hashtag {
         letter-spacing: .5px;
     }
 }
+
+
+/* OWL PIC CHALLENGE CHAIN - DIRECT VIDEO UPLOAD */
+.challenge-video-form input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    padding: 13px;
+    color: #e8d8ff;
+    background: #08070c;
+    border: 1px solid #7130a8;
+    border-radius: 9px;
+    box-sizing: border-box;
+}
+.challenge-video-form input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 9px 13px;
+    color: #fff;
+    background: linear-gradient(100deg, #7022b5, #a83bd8);
+    border: 1px solid #d98aff;
+    border-radius: 7px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.challenge-upload-help {
+    color: #c8b5d8;
+    line-height: 1.5;
+}
+.challenge-video-preview,
+.challenge-video-player {
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    max-height: 65vh;
+    margin: 12px auto;
+    background: #050407;
+    border: 1px solid rgba(150, 53, 213, .65);
+    border-radius: 12px;
+}
+.challenge-video-preview[hidden] {
+    display: none !important;
+}
+.challenge-video-player {
+    aspect-ratio: 16 / 9;
+}
