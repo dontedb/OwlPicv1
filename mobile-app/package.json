@@ -9,7 +9,9 @@
     "android:add": "npm run build:web && cap add android",
     "ios:add": "npm run build:web && cap add ios",
     "android:open": "cap open android",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "cap:doctor": "cap doctor",
+    "android:run": "cap run android"
   },
   "dependencies": {
     "@capacitor/core": "^9.0.0"
