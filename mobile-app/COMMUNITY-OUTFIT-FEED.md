@@ -26,6 +26,16 @@ This repeats as the member scrolls. Feed loading should be paginated and media s
 - Tapping an attached item opens its details. Any purchase/discovery link must be based on actual item data, not invented product availability.
 - Respect post visibility and existing moderation/RLS rules for both the post and attached item records.
 
+## Member-selected post categories and privacy
+
+- The post owner may choose one or more categories to attach to an individual post, such as Fashion, Music, Sports, Lifestyle, or GoGo.
+- Show only the category buttons/chips the owner selected directly beneath that post's picture/caption area.
+- A viewer may tap a category to explore the specific items or content the owner deliberately attached under that category.
+- The owner chooses the individual items/content for each category. Selecting a category does not grant access to the member's complete closet, music activity, sports interests, or other private account data.
+- If the owner selects multiple categories, show each selected category; if they select none, do not show an empty category row.
+- Never automatically populate a post from the member's full My Closet or other private collections.
+- Enforce these limits in database queries and row-level security, not only by hiding content in the interface.
+
 ## Navigation
 
 - Community feed is the default home browsing destination.
