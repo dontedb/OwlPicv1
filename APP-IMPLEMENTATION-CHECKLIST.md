@@ -285,6 +285,18 @@ A member creates a post, browses the feed, reacts, comments, shares, follows oth
 - [ ] Lifestyle
 - [ ] GoGo
 
+### Community feed presentation — approved owner decision
+- [ ] Make the member Community feed the first/home browsing experience in the app, with continuous vertical scrolling.
+- [ ] Render each post as one member's outfit photo first, followed immediately by only the clothing/shoes that member explicitly attached to that look; then show the next member's post and its attached items.
+- [ ] Show outfit item thumbnails with item names/categories where available; allow a tap to open the item's details.
+- [ ] Keep My Closet private by default. Never display a member's entire closet in the public feed; only show items explicitly attached to that specific shared look and permitted by post visibility.
+- [ ] If a post has no attached closet items, show the photo and caption normally, omit the item strip, and continue the feed without an empty placeholder.
+- [ ] If a member's closet is empty, do not block or replace the Community feed; show the normal feed and offer an optional prompt to add items to My Closet.
+- [ ] Keep Trending Now easy to reach from the home screen/navigation; selecting it opens the existing Fashion, Music, and Sports trending experience.
+- [ ] Use real approved member posts only; do not insert sample/fake member identities or generated public activity.
+- [ ] Load feed images lazily and paginate/infinite-scroll so the app remains responsive on phones and tablets.
+- [ ] Preserve likes, comments, sharing, reporting, moderation, and each post's existing visibility rules.
+
 ### Implementation checklist
 - [ ] Preserve existing Community and Community Looks functionality.
 - [ ] Build a combined All Activity feed from eligible real member posts.
