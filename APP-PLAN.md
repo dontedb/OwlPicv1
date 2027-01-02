@@ -39,7 +39,14 @@ Capacitor integration prerequisites to verify:
 Android development can be performed on the owner's Windows computer with Android Studio and the Android SDK. iOS native builds require macOS/Xcode locally; a cloud build service can help create iOS builds without owning a Mac, but real iPhone/iPad testing and Apple signing/release requirements still need to be addressed.
 
 ## Current status
-- App development branch created.
-- Production website unchanged.
-- Repository currently uses a static HTML/CSS/JavaScript structure. No root `package.json` or `manifest.json` was found in the initial check.
-- No production code or authentication settings have been changed as part of this plan.
+
+- App development branch created and isolated from production.
+- Current comparison: `owlpic-app-development` is 12 commits ahead of `main` and 0 commits behind it.
+- PWA foundation added: web manifest, theme/description metadata, and OWL PIC SVG app icon.
+- Capacitor 9 scaffold added under `mobile-app/`, including app identity, web-copy script, and Android helper commands.
+- Windows setup instructions aligned with the current Capacitor 9 environment requirements.
+- A repository ignore file is being added for local dependencies, generated web output, build caches, environment files, and signing material.
+- Android and iOS native project folders have not yet been generated.
+- No Android build, emulator run, iPhone/iPad build, or physical-device test has been completed.
+- Authentication redirects, native photo/camera access, push notifications, deep links, store assets, and privacy disclosures still require implementation or validation.
+- Do not merge to `main` until the owner reviews the branch and approves release.
