@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d15aff"/>
+      <stop offset="1" stop-color="#7130a8"/>
+    </linearGradient>
+    <filter id="g" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#08070c"/>
+  <path d="M82 208 132 76l124 91L380 76l50 132-20 146-154 108L102 354Z" fill="url(#p)" opacity=".2"/>
+  <g filter="url(#g)" stroke="url(#p)" stroke-width="18" stroke-linejoin="round" fill="#12091b">
+    <path d="M92 190 139 92l117 83L373 92l47 98-18 162-146 103-146-103Z"/>
+    <path d="M118 230q138-126 276 0l-20 114q-118 104-236 0Z"/>
+    <path d="m176 255 80 42 80-42-80 108Z" fill="url(#p)" stroke="none"/>
+  </g>
+  <circle cx="190" cy="260" r="19" fill="#f4d8ff"/>
+  <circle cx="322" cy="260" r="19" fill="#f4d8ff"/>
+  <circle cx="190" cy="260" r="8" fill="#08070c"/>
+  <circle cx="322" cy="260" r="8" fill="#08070c"/>
+  <path d="M256 300 225 337h62Z" fill="#f4d8ff"/>
+</svg>
