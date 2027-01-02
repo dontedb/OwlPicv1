@@ -91,12 +91,13 @@ Hey Owl technical prerequisites:
 Android development can be performed on the owner's Windows computer with Android Studio and the Android SDK. iOS native builds require macOS/Xcode locally; a cloud build service can help create iOS builds without owning a Mac, but real iPhone/iPad testing and Apple signing/release requirements still need to be addressed.
 
 ## Current status
-- App development branch is isolated from production; the latest checked comparison was 17 commits ahead of `main` and 0 behind.
+- App development branch is isolated from production; latest checked comparison: 20 commits ahead of `main` and 0 behind.
 - PWA foundation added: web manifest, theme/description metadata, and OWL PIC SVG app icon.
 - Capacitor 9 scaffold added under `mobile-app/`, including app identity, web-copy script, and Android helper commands.
 - Windows setup instructions and a repository ignore file have been added.
 - A GitHub Actions workflow was added for checking the prepared web bundle; its successful completion has not yet been verified.
 - Android and iOS native project folders have not yet been generated.
 - No Android build, emulator run, iPhone/iPad build, or physical-device test has been completed.
+- Initial repository compatibility audit completed and recorded in `APP-COMPATIBILITY-AUDIT.md`.
 - Authentication redirects, native photo/camera access, push notifications, deep links, Hey Owl integrations, store assets, and privacy disclosures still require implementation or validation.
 - Do not merge to `main` until the owner reviews the branch and approves release.
