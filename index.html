@@ -92,6 +92,37 @@
 </section>
 <!-- END MY CLOSET SECTION -->
 
+<!-- =====================================
+     OWL PIC - HEY OWL WEATHER + WARDROBE ASSISTANT
+     First release: member-triggered weather and saved-closet matching
+===================================== -->
+<section class="hey-owl-section" id="hey-owl-assistant">
+    <div class="section-heading">
+        <p class="hey-owl-eyebrow">YOUR PERSONAL STYLE ASSISTANT</p>
+        <h2>🦉 HEY OWL</h2>
+        <p>Check the weather and find something to wear from your own closet.</p>
+    </div>
+
+    <div class="hey-owl-panel">
+        <label for="hey-owl-location">Where should I check the weather?</label>
+        <div class="hey-owl-location-row">
+            <input type="text" id="hey-owl-location" placeholder="Enter a city or ZIP code" maxlength="100" autocomplete="address-level2">
+            <button type="button" id="hey-owl-city-button">CHECK CITY</button>
+        </div>
+        <button type="button" id="hey-owl-location-button" class="hey-owl-location-button">USE MY CURRENT LOCATION</button>
+        <p class="hey-owl-privacy-note">Your location is only requested when you choose to check the weather. You can enter a city instead.</p>
+        <p id="hey-owl-status" class="hey-owl-status" aria-live="polite">Ask Owl about the weather to get started.</p>
+        <div id="hey-owl-weather-result" class="hey-owl-weather-result" hidden>
+            <h3 id="hey-owl-weather-heading"></h3>
+            <p id="hey-owl-weather-summary"></p>
+            <h3 class="hey-owl-recommendation-heading">WHAT TO WEAR FROM YOUR CLOSET</h3>
+            <div id="hey-owl-outfit-results" class="hey-owl-outfit-grid"></div>
+        </div>
+    </div>
+</section>
+<!-- END HEY OWL WEATHER ASSISTANT -->
+
+
 
 <!-- BUILD THE LOOK SECTION -->
 <section class="page-layout" id="voting">
