@@ -301,6 +301,9 @@ A member creates a post, browses the feed, reacts, comments, shares, follows oth
 - [ ] Let a post owner select one or more categories for each post (for example Fashion, Music, Sports, Lifestyle, or GoGo).
 - [ ] Show only the selected category buttons directly beneath the post image.
 - [ ] Tapping a category reveals only the specific items/content the owner chose to attach under that category.
+- [ ] Allow members to Like or Vote on the shared content where supported by that category; make the action clear and apply it to the correct post/item/content.
+- [ ] Preserve existing category-specific vote eligibility, round rules, and one-vote limits; do not invent voting for categories without a defined voting feature.
+- [ ] Record interactions for the authenticated member and show only real server-confirmed like/vote totals; repeated taps must not create unauthorized duplicates.
 - [ ] Never expose the member's full My Closet or automatically pull unselected items/content into a post.
 - [ ] If no categories are selected, omit the category buttons without affecting the post.
 - [ ] Enforce post-specific selection and visibility in database queries and RLS, not just the UI.
@@ -325,6 +328,7 @@ A member creates a post, browses the feed, reacts, comments, shares, follows oth
 - [ ] A member can create an eligible post and see it in the correct feed.
 - [ ] Category filters show matching posts.
 - [ ] Likes/comments persist and are not duplicated by repeated taps.
+- [ ] Category taps reveal only explicitly shared content, and supported likes/votes persist against the correct content under existing backend rules.
 - [ ] Sharing respects the post's visibility and privacy.
 - [ ] Reports reach the moderation workflow.
 - [ ] Blocked/private content is not exposed through direct links or API calls.
