@@ -3398,3 +3398,46 @@ if (challengeCreateForm) {
 // =====================================
 // END OWL PIC CHALLENGE CHAIN
 // =====================================
+
+
+// =====================================
+// HEY OWL - ASSISTANT INTERFACE FOUNDATION
+// Secure AI service is not connected yet.
+// Never place a private AI API key in this public file.
+// =====================================
+(function initializeHeyOwlInterface() {
+    const form = document.getElementById("hey-owl-form");
+    const question = document.getElementById("hey-owl-question");
+    const status = document.getElementById("hey-owl-status");
+    if (!form || !question || !status) return;
+
+    const topicPrompts = {
+        fashion: "Help me put together an outfit using items saved in my OWL PIC closet.",
+        weather: "What's the weather like where I choose, and what should I wear from my saved closet?",
+        music: "Help me discover music based on my mood and favorite genres.",
+        sports: "Help me discover sports updates, teams, players, and great plays.",
+        dance: "Recommend a dance style, a move to learn, and music that fits.",
+        dining: "Help me find a good nearby dining or date-night option within my budget."
+    };
+
+    document.querySelectorAll("[data-hey-topic]").forEach(button => {
+        button.addEventListener("click", () => {
+            const prompt = topicPrompts[button.dataset.heyTopic];
+            if (prompt) {
+                question.value = prompt;
+                question.focus();
+                status.textContent = "Your question is ready. Secure AI service setup is still required before Hey Owl can answer.";
+            }
+        });
+    });
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (!question.value.trim()) {
+            status.textContent = "Please enter a question first.";
+            question.focus();
+            return;
+        }
+        status.textContent = "Your question is prepared, but live AI replies are not enabled yet. The secure server-side AI connection must be configured before members can use this assistant.";
+    });
+})();
