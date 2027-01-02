@@ -1,0 +1,34 @@
+# Dependencies and generated web bundle
+**/node_modules/
+/mobile-app/www/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.mobileprovision
+**/GoogleService-Info.plist
+**/google-services.json
+
+# Android build output (keep the native android project itself)
+**/.gradle/
+**/build/
+**/captures/
+**/.externalNativeBuild/
+**/.cxx/
+
+# iOS generated dependencies and build output (keep the native ios project itself)
+**/Pods/
+**/DerivedData/
+**/*.xcuserstate
+**/xcuserdata/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.vscode/
