@@ -287,7 +287,7 @@ A member creates a post, browses the feed, reacts, comments, shares, follows oth
 
 ### Community feed presentation — approved owner decision
 - [ ] Make the member Community feed the first/home browsing experience in the app, with continuous vertical scrolling.
-- [ ] Render each post as one member's outfit photo first, followed immediately by only the clothing/shoes that member explicitly attached to that look; then show the next member's post and its attached items.
+- [ ] Render each post as the member's outfit photo first, followed by a four-slot visual row: slots 1–3 show picture thumbnails of only the specific items/content the member selected (for example, a shirt, shoes, or selected Music/Sports content); slot 4 is reserved for a clearly labelled advertisement/sponsored placement.
 - [ ] Show outfit item thumbnails with item names/categories where available; allow a tap to open the item's details.
 - [ ] Keep My Closet private by default. Never display a member's entire closet in the public feed; only show items explicitly attached to that specific shared look and permitted by post visibility.
 - [ ] If a post has no attached closet items, show the photo and caption normally, omit the item strip, and continue the feed without an empty placeholder.
@@ -299,14 +299,15 @@ A member creates a post, browses the feed, reacts, comments, shares, follows oth
 
 ### Member-selected categories and privacy
 - [ ] Let a post owner select one or more categories for each post (for example Fashion, Music, Sports, Lifestyle, or GoGo).
-- [ ] Show only the selected category buttons directly beneath the post image.
-- [ ] Tapping a category reveals only the specific items/content the owner chose to attach under that category.
+- [ ] Use picture-based thumbnails for the owner's selected shared items/content in the first three slots beneath the post image (for example, shirt picture, shoes picture, and another selected item/content picture), rather than replacing these with text-only category buttons.
+- [ ] Reserve the fourth slot for a clearly labelled advertisement/sponsored placement; it is not an organic member item or a fan-voting choice.
+- [ ] Tapping one of the first three shared-content pictures reveals only the specific item/content the owner chose to attach under that category.
 - [ ] Closing the expanded category returns the viewer to the Community feed at the same post and scroll position, without restarting the feed.
 - [ ] Allow members to Like or Vote on the shared content where supported by that category; make the action clear and apply it to the correct post/item/content.
 - [ ] Preserve existing category-specific vote eligibility, round rules, and one-vote limits; do not invent voting for categories without a defined voting feature.
 - [ ] Record interactions for the authenticated member and show only real server-confirmed like/vote totals; repeated taps must not create unauthorized duplicates.
 - [ ] Never expose the member's full My Closet or automatically pull unselected items/content into a post.
-- [ ] If no categories are selected, omit the category buttons without affecting the post.
+- [ ] If no categories/content are selected, do not show empty organic-content slots; handle the reserved advertising slot according to ad-placement rules without affecting the post.
 - [ ] Enforce post-specific selection and visibility in database queries and RLS, not just the UI.
 
 ### Implementation checklist
@@ -329,7 +330,8 @@ A member creates a post, browses the feed, reacts, comments, shares, follows oth
 - [ ] A member can create an eligible post and see it in the correct feed.
 - [ ] Category filters show matching posts.
 - [ ] Likes/comments persist and are not duplicated by repeated taps.
-- [ ] Category taps reveal only explicitly shared content, and supported likes/votes persist against the correct content under existing backend rules.
+- [ ] Tapping any of the first three picture-based shared-content slots reveals only explicitly shared content, and supported likes/votes persist against the correct content under existing backend rules.
+- [ ] The fourth slot is reserved for clearly labelled advertising/sponsored content and is excluded from organic member likes/votes.
 - [ ] Closing a category returns to the same place in the Community feed.
 - [ ] Sharing respects the post's visibility and privacy.
 - [ ] Reports reach the moderation workflow.
