@@ -1,0 +1,44 @@
+name: OWL PIC app web-bundle check
+
+on:
+  push:
+    branches:
+      - owlpic-app-development
+  pull_request:
+    branches:
+      - main
+      - owlpic-app-development
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-web-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install app dependencies
+        working-directory: mobile-app
+        run: npm install
+
+      - name: Check web preparation script syntax
+        working-directory: mobile-app
+        run: node --check scripts/prepare-web.mjs
+
+      - name: Prepare OWL PIC web bundle
+        working-directory: mobile-app
+        run: npm run build:web
+
+      - name: Verify required app files were copied
+        working-directory: mobile-app
+        run: |
+          test -f www/index.html
+          test -f www/manifest.json
+          test -f www/images/owlpic-app-icon.svg
