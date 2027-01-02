@@ -1,0 +1,63 @@
+# OWL PIC Community Outfit Feed — Approved App Experience
+
+**Status:** Product decision approved; implementation and acceptance testing are still pending.
+**Target branch:** `owlpic-app-development`
+**Production:** No production files or branch are changed by this document.
+
+## Home experience
+
+The app opens to a vertically scrolling Community feed. Each post is presented in this order:
+
+1. Member identity (profile photo and username).
+2. The member's outfit/photo.
+3. A compact horizontal row of the clothing and footwear items explicitly attached to that particular look.
+4. The post caption and existing social actions (like, comment, share, report).
+5. The next member's post, following the same order.
+
+This repeats as the member scrolls. Feed loading should be paginated and media should load lazily.
+
+## Outfit item rules
+
+- Only show items the post owner deliberately selected/attached to that specific shared look.
+- Do not expose the member's complete My Closet in a public post.
+- My Closet remains private to its owner by default.
+- A member may share a look without attaching any closet items. In that case, show the photo and caption normally; omit the item row entirely and continue to the next post.
+- An empty My Closet must never block the Community feed or create a blank feed state.
+- Tapping an attached item opens its details. Any purchase/discovery link must be based on actual item data, not invented product availability.
+- Respect post visibility and existing moderation/RLS rules for both the post and attached item records.
+
+## Navigation
+
+- Community feed is the default home browsing destination.
+- Trending Now remains easy to reach from the home screen and app navigation.
+- Trending Now continues to open the existing Fashion, Music, and Sports categories and real vote/like-based results.
+- Do not remove or repurpose existing app sections.
+
+## Data and security implementation notes
+
+The current shared-look upload flow writes a `look_posts` row with `closet_id: null`. The current gallery reads the post and its image, but does not fetch a post-to-closet-item relationship. Therefore the item strip cannot safely be implemented by simply reading all rows from `closet_items`.
+
+Before enabling item strips, inspect the actual Supabase schema and RLS policies, then add a dedicated relationship between a shared look and the selected closet items (for example, a join table keyed by `look_post_id` and `closet_item_id`, with ownership validation). Do not assume column names or deploy SQL until the live schema and existing policies have been inspected.
+
+The server/database must enforce:
+- A member can attach only their own closet items to their own post.
+- A viewer can read attached item metadata/images only when allowed to view the parent post and the shared item.
+- Private closet records remain private; attaching selected items to a public look is an intentional, limited share of those selected items only.
+- Deleting a post or closet item handles relationship cleanup safely.
+- Existing post visibility, one-person sharing, follower visibility, and moderation rules remain authoritative.
+
+## Acceptance checks
+
+- Home opens on the Community feed and scrolls vertically on phone and tablet.
+- Each post shows its owner photo before its attached item thumbnails.
+- Item thumbnails belong only to that post's explicit selections.
+- A post with no selected items displays normally without an empty item strip.
+- An owner with an empty closet can still browse all eligible community posts.
+- A member cannot attach another member's closet item.
+- A viewer cannot retrieve private posts or their attached items through direct requests.
+- Trending Now is reachable without leaving or losing the feed experience.
+- Existing likes, comments, sharing, reporting, moderation, and privacy behavior still work.
+
+## Current implementation boundary
+
+This document records the approved experience and required safeguards. It does not claim that the UI, database relationship, RLS policies, or device behavior have already been implemented or tested.
