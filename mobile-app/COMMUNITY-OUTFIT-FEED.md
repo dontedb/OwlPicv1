@@ -10,7 +10,7 @@ The app opens to a vertically scrolling Community feed. Each post is presented i
 
 1. Member identity (profile photo and username).
 2. The member's outfit/photo.
-3. A compact horizontal row of the clothing and footwear items explicitly attached to that particular look.
+3. A horizontal four-slot visual row directly beneath the member's picture: the first three slots show picture thumbnails of the specific items/content the member chose to share (for example, a shirt, shoes, or selected Music/Sports content); the fourth slot is reserved for a clearly labelled advertisement/sponsored placement.
 4. The post caption and existing social actions (like, comment, share, report).
 5. The next member's post, following the same order.
 
@@ -24,21 +24,23 @@ This repeats as the member scrolls. Feed loading should be paginated and media s
 - A member may share a look without attaching any closet items. In that case, show the photo and caption normally; omit the item row entirely and continue to the next post.
 - An empty My Closet must never block the Community feed or create a blank feed state.
 - Tapping an attached item opens its details. Any purchase/discovery link must be based on actual item data, not invented product availability.
-- Category buttons are interactive entry points: viewers can open the owner's shared content and use the supported Like/Vote action for that content. Closing the category returns the viewer to the Community feed at the same place.
+- The first three visual slots use real pictures/thumbnails for the owner's selected shared items/content (for example, a shirt picture, shoes picture, and another selected item/category). Tapping a shared-content slot opens that specific shared content and its supported Like/Vote action. Closing it returns the viewer to the Community feed at the same place.
+- The fourth slot is reserved for advertising/sponsored content, visually labelled as Ad or Sponsored and kept separate from organic member content and voting.
 - Respect post visibility and existing moderation/RLS rules for both the post and attached item records.
 - Preserve existing category-specific like/vote rules; do not silently change vote limits, round rules, or eligibility.
 
 ## Member-selected post categories and privacy
 
 - The post owner may choose one or more categories to attach to an individual post, such as Fashion, Music, Sports, Lifestyle, or GoGo.
-- Show only the category buttons/chips the owner selected directly beneath that post's picture/caption area.
-- A viewer may tap a category to open and explore the specific items or content the owner deliberately attached under that category.
+- Show picture thumbnails for the specific items/content the owner selected directly beneath the post picture, using the first three slots. Examples include a shirt image, shoe image, or another selected Fashion, Music, Sports, Lifestyle, or GoGo item/content.
+- The fourth slot in this row is reserved for advertising/sponsored content; it is not a member closet item, category, or fan-voting choice.
+- A viewer may tap one of the first three shared-content pictures to open and explore only the specific item or content the owner deliberately attached under that category.
 - The category content opens as a temporary expanded view/panel within the Community experience. When the viewer closes it, return to the Community feed at the same post and scroll position; do not send them to a separate home screen or restart the feed.
 - From the selected category, viewers can like or vote on the shared content where that category supports the relevant interaction. Make the available action clear (Like, Vote, or both) and connect it to the correct existing backend rules.
 - Likes and votes must be recorded against the specific shared post/item/content and authenticated member, with server-side duplicate-vote limits, eligibility checks, and confirmed counts. Do not treat opening a category as a vote.
 - Do not create a generic vote action for categories that do not have a defined voting feature; use Like where appropriate and preserve existing category-specific voting behavior.
 - The owner chooses the individual items/content for each category. Selecting a category does not grant access to the member's complete closet, music activity, sports interests, or other private account data.
-- If the owner selects multiple categories, show each selected category; if they select none, do not show an empty category row.
+- If the owner selects multiple categories, show the corresponding selected content pictures within the first three slots; if they select none, do not show empty organic-content slots. Keep the fourth advertising slot reserved according to ad-placement rules.
 - Never automatically populate a post from the member's full My Closet or other private collections.
 - Enforce these limits in database queries and row-level security, not only by hiding content in the interface.
 - Category interactions must support likes or votes as defined for the selected content, with real server-confirmed totals and no fabricated counts.
@@ -66,7 +68,7 @@ The server/database must enforce:
 ## Acceptance checks
 
 - Home opens on the Community feed and scrolls vertically on phone and tablet.
-- Each post shows its owner photo before its attached item thumbnails.
+- Each post shows its owner photo followed by up to three picture-based shared-content slots and a fourth reserved advertising slot.
 - Item thumbnails belong only to that post's explicit selections.
 - A post with no selected items displays normally without an empty item strip.
 - An owner with an empty closet can still browse all eligible community posts.
@@ -74,7 +76,8 @@ The server/database must enforce:
 - A viewer cannot retrieve private posts or their attached items through direct requests.
 - Trending Now is reachable without leaving or losing the feed experience.
 - Existing likes, comments, sharing, reporting, moderation, and privacy behavior still work.
-- Tapping a selected category opens only its attached content; supported Like/Vote actions apply to the correct content and obey existing backend rules.
+- Tapping one of the first three shared-content pictures opens only the attached content; supported Like/Vote actions apply to the correct content and obey existing backend rules.
+- The fourth slot displays only clearly labelled advertising/sponsored content and is not counted as an organic member item or fan vote.
 - Closing the category returns to the Community feed at the same post and scroll position, without losing the viewer's place.
 - Repeated taps cannot create duplicate likes/votes beyond the existing allowed behavior; displayed totals update only after server confirmation.
 
