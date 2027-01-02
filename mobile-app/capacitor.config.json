@@ -1,0 +1,6 @@
+{
+  "appId": "com.drivenbyx.owlpic",
+  "appName": "OWL PIC",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
