@@ -297,6 +297,14 @@ A member creates a post, browses the feed, reacts, comments, shares, follows oth
 - [ ] Load feed images lazily and paginate/infinite-scroll so the app remains responsive on phones and tablets.
 - [ ] Preserve likes, comments, sharing, reporting, moderation, and each post's existing visibility rules.
 
+### Member-selected categories and privacy
+- [ ] Let a post owner select one or more categories for each post (for example Fashion, Music, Sports, Lifestyle, or GoGo).
+- [ ] Show only the selected category buttons directly beneath the post image.
+- [ ] Tapping a category reveals only the specific items/content the owner chose to attach under that category.
+- [ ] Never expose the member's full My Closet or automatically pull unselected items/content into a post.
+- [ ] If no categories are selected, omit the category buttons without affecting the post.
+- [ ] Enforce post-specific selection and visibility in database queries and RLS, not just the UI.
+
 ### Implementation checklist
 - [ ] Preserve existing Community and Community Looks functionality.
 - [ ] Build a combined All Activity feed from eligible real member posts.
