@@ -16,17 +16,16 @@
         <span>OWL PIC</span>
     </a>
 
-   <nav>
-    <a href="#home">Home</a>
+   <nav aria-label="Main navigation">
     <a href="#trending">Trending Now</a>
+    <a href="#show-off">Community Feed</a>
     <a href="#voting">Build the Look</a>
     <a href="#winners">Winners</a>
     <a href="#music">Music</a>
     <a href="#gogo">Go-Go</a>
     <a href="#pic-a-play-position-buttons">Pic A Play</a>
     <a href="#owl-pic-challenge-chain">Challenge Chain</a>
-    <a href="#show-off">Show Off Your Look</a>
-    <a href="#community">Community Looks</a>
+    <a href="#my-closet">My Closet</a>
 </nav>
 
     <div class="auth-buttons">
@@ -44,112 +43,9 @@
     alt="OWL PIC Owl Logo"
     class="build-logo"
 >
-            <h1>BUILD THE LOOK</h1>
-            <p>Vote for your favorites. The most-liked items create the winning look!</p>
+            <h1>FOR THE CULTURE</h1>
+            <p>Discover what’s trending in fashion, music, sports and culture.</p>
                 </section>
-
-        
-<!-- MY CLOSET SECTION -->
-<section class="my-closet-section" id="my-closet">
-    <div class="section-heading">
-        <h2>MY CLOSET</h2>
-        <p>Upload your favorite clothing and let the community help build your look.</p>
-    </div>
-
-    <div class="closet-upload-area">
-        <h3>ADD TO YOUR CLOSET</h3>
-        <p>Upload clothing for your followers to see and vote on.</p>
-
-        <form id="closet-upload-form">
-            <label for="clothing-name">Clothing Name</label>
-            <input type="text" id="clothing-name"
-                placeholder="Example: Purple Graphic Tee" required>
-
-            <label for="clothing-category">Category</label>
-            <select id="clothing-category" required>
-                <option value="">Choose a category</option>
-                <option value="shirts">Shirts</option>
-                <option value="jackets">Jackets</option>
-                <option value="pants">Pants</option>
-                <option value="shorts">Shorts</option>
-                <option value="hats">Hats</option>
-                <option value="shoes">Shoes</option>
-                <option value="socks">Socks</option>
-                <option value="other">Other</option>
-            </select>
-
-            <label for="clothing-photo">Clothing Photo</label>
-            <input type="file" id="clothing-photo"
-                accept="image/jpeg, image/png, image/webp" required>
-
-            <button type="submit">UPLOAD TO MY CLOSET</button>
-        </form>
-    </div>
-
-    <div id="my-closet-items" class="closet-grid">
-        <!-- JavaScript displays uploaded clothing here -->
-    </div>
-</section>
-<!-- END MY CLOSET SECTION -->
-
-
-<!-- BUILD THE LOOK SECTION -->
-<section class="page-layout" id="voting">
-
-    <div id="categories" class="category-grid">
-        <!-- JavaScript adds voting categories here -->
-    </div>
-
-    <aside class="winner-panel" id="winners">
-        <div class="winner-heading">
-            <span>🏆</span>
-            <div>
-                <h2>YOUR WINNING LOOK</h2>
-                <p>Powered by your votes</p>
-            </div>
-        </div>
-
-        <div id="winning-look" class="winning-look">
-            <!-- JavaScript adds winning items here -->
-        </div>
-
-        
-<div class="outfit-preview">
-
-    <div class="outfit-preview-heading">
-        <span class="outfit-trophy">🏆</span>
-
-        <div>
-            <h2>YOUR COMPLETE LOOK</h2>
-            <p>Powered by <span>YOUR votes</span></p>
-        </div>
-
-        <span class="outfit-crown">♛</span>
-    </div>
-
-<div class="complete-look-layout ghost-mannequin-look">
-
-    <video class="smoke-video" autoplay muted loop playsinline aria-hidden="true">
-        <source src="images/owlpic-curly-purple-smoke.webm" type="video/webm">
-    </video>
-       
-
-        <!-- COMMUNITY WINNING ITEMS -->
-        <div id="outfit-preview-items" class="outfit-grid">
-        </div>
-
-    </div>
-
-    <div class="total-votes" id="total-votes">
-        Total votes: 0
-    </div>
-
-</div>
-
-    </aside>
-
-</section>
-<!-- END BUILD THE LOOK SECTION -->
 
 <!-- =====================================
      OWL PIC - TRENDING NOW SECTION
@@ -256,6 +152,113 @@
 </section>
 
 <!-- END TRENDING NOW SECTION -->
+
+
+
+        
+<!-- MY CLOSET SECTION -->
+<section class="my-closet-section" id="my-closet">
+    <div class="section-heading">
+        <h2>MY CLOSET</h2>
+        <p>Upload your favorite clothing and let the community help build your look.</p>
+    </div>
+
+    <div class="closet-upload-area">
+        <h3>ADD TO YOUR CLOSET</h3>
+        <p>Upload clothing for your followers to see and vote on.</p>
+
+        <form id="closet-upload-form">
+            <label for="clothing-name">Clothing Name</label>
+            <input type="text" id="clothing-name"
+                placeholder="Example: Purple Graphic Tee" required>
+
+            <label for="clothing-category">Category</label>
+            <select id="clothing-category" required>
+                <option value="">Choose a category</option>
+                <option value="shirts">Shirts</option>
+                <option value="jackets">Jackets</option>
+                <option value="pants">Pants</option>
+                <option value="shorts">Shorts</option>
+                <option value="hats">Hats</option>
+                <option value="shoes">Shoes</option>
+                <option value="socks">Socks</option>
+                <option value="other">Other</option>
+            </select>
+
+            <label for="clothing-photo">Clothing Photo</label>
+            <input type="file" id="clothing-photo"
+                accept="image/jpeg, image/png, image/webp" required>
+
+            <button type="submit">UPLOAD TO MY CLOSET</button>
+        </form>
+    </div>
+
+    <div id="my-closet-items" class="closet-grid">
+        <!-- JavaScript displays uploaded clothing here -->
+    </div>
+</section>
+<!-- END MY CLOSET SECTION -->
+
+
+<!-- BUILD THE LOOK SECTION -->
+<section class="page-layout" id="voting">
+
+    <div id="categories" class="category-grid">
+        <!-- JavaScript adds voting categories here -->
+    </div>
+
+    <aside class="winner-panel" id="winners">
+        <div class="winner-heading">
+            <span>🏆</span>
+            <div>
+                <h2>YOUR WINNING LOOK</h2>
+                <p>Powered by your votes</p>
+            </div>
+        </div>
+
+        <div id="winning-look" class="winning-look">
+            <!-- JavaScript adds winning items here -->
+        </div>
+
+        
+<div class="outfit-preview">
+
+    <div class="outfit-preview-heading">
+        <span class="outfit-trophy">🏆</span>
+
+        <div>
+            <h2>YOUR COMPLETE LOOK</h2>
+            <p>Powered by <span>YOUR votes</span></p>
+        </div>
+
+        <span class="outfit-crown">♛</span>
+    </div>
+
+<div class="complete-look-layout ghost-mannequin-look">
+
+    <video class="smoke-video" autoplay muted loop playsinline aria-hidden="true">
+        <source src="images/owlpic-curly-purple-smoke.webm" type="video/webm">
+    </video>
+       
+
+        <!-- COMMUNITY WINNING ITEMS -->
+        <div id="outfit-preview-items" class="outfit-grid">
+        </div>
+
+    </div>
+
+    <div class="total-votes" id="total-votes">
+        Total votes: 0
+    </div>
+
+</div>
+
+    </aside>
+
+</section>
+<!-- END BUILD THE LOOK SECTION -->
+
+
 
 <!-- =====================================
      OWL PIC - PICKED FOR YOU
