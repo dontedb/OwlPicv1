@@ -24,17 +24,23 @@ This repeats as the member scrolls. Feed loading should be paginated and media s
 - A member may share a look without attaching any closet items. In that case, show the photo and caption normally; omit the item row entirely and continue to the next post.
 - An empty My Closet must never block the Community feed or create a blank feed state.
 - Tapping an attached item opens its details. Any purchase/discovery link must be based on actual item data, not invented product availability.
+- Category buttons are interactive entry points: viewers can open the owner's shared content and use the supported Like/Vote action for that content.
 - Respect post visibility and existing moderation/RLS rules for both the post and attached item records.
+- Preserve existing category-specific like/vote rules; do not silently change vote limits, round rules, or eligibility.
 
 ## Member-selected post categories and privacy
 
 - The post owner may choose one or more categories to attach to an individual post, such as Fashion, Music, Sports, Lifestyle, or GoGo.
 - Show only the category buttons/chips the owner selected directly beneath that post's picture/caption area.
 - A viewer may tap a category to explore the specific items or content the owner deliberately attached under that category.
+- From the selected category, viewers can like or vote on the shared content where that category supports the relevant interaction. Make the available action clear (Like, Vote, or both) and connect it to the correct existing backend rules.
+- Likes and votes must be recorded against the specific shared post/item/content and authenticated member, with server-side duplicate-vote limits, eligibility checks, and confirmed counts. Do not treat opening a category as a vote.
+- Do not create a generic vote action for categories that do not have a defined voting feature; use Like where appropriate and preserve existing category-specific voting behavior.
 - The owner chooses the individual items/content for each category. Selecting a category does not grant access to the member's complete closet, music activity, sports interests, or other private account data.
 - If the owner selects multiple categories, show each selected category; if they select none, do not show an empty category row.
 - Never automatically populate a post from the member's full My Closet or other private collections.
 - Enforce these limits in database queries and row-level security, not only by hiding content in the interface.
+- Category interactions must support likes or votes as defined for the selected content, with real server-confirmed totals and no fabricated counts.
 
 ## Navigation
 
@@ -67,6 +73,8 @@ The server/database must enforce:
 - A viewer cannot retrieve private posts or their attached items through direct requests.
 - Trending Now is reachable without leaving or losing the feed experience.
 - Existing likes, comments, sharing, reporting, moderation, and privacy behavior still work.
+- Tapping a selected category opens only its attached content; supported Like/Vote actions apply to the correct content and obey existing backend rules.
+- Repeated taps cannot create duplicate likes/votes beyond the existing allowed behavior; displayed totals update only after server confirmation.
 
 ## Current implementation boundary
 
