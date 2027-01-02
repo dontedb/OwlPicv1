@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "OWL PIC — For the Culture",
+  "short_name": "OWL PIC",
+  "description": "Discover fashion, music, sports and culture with the OWL PIC community.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08070c",
+  "theme_color": "#08070c",
+  "categories": ["social", "entertainment", "lifestyle"],
+  "icons": [
+    {
+      "src": "images/owlpic-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "images/owlpic-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
